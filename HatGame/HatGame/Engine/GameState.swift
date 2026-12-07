@@ -192,6 +192,18 @@ nonisolated extension GameState {
         words.first { $0.id == id }
     }
 
+    /// The player who put `word` in the hat, with their team; `nil` for a
+    /// picked word, which has no author.
+    func author(of word: Word) -> (player: Player, team: Team)? {
+        guard let authorId = word.authorId else { return nil }
+        for team in teams {
+            if let player = team.players.first(where: { $0.id == authorId }) {
+                return (player, team)
+            }
+        }
+        return nil
+    }
+
     /// Whether the team still picks its explainer by hand (it hasn't played yet).
     func canSelectExplainer(for team: Team) -> Bool {
         !lockedTeamIds.contains(team.id)

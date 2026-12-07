@@ -245,6 +245,38 @@ final class HatGameUITests: XCTestCase {
     }
 
     @MainActor
+    func testAPausedWordIsChangedByItsAuthor() throws {
+        let app = launchIntoTestGame()
+        startRound(in: app)
+        tapWhenEnabled(app.buttons["nextTeam.play"])
+        XCTAssertTrue(app.buttons["game.gotIt"].waitForExistence(timeout: 5))
+        app.buttons["game.pause"].tap()
+
+        tapWhenEnabled(app.buttons["game.paused.changeWord"])
+        XCTAssertTrue(app.descendants(matching: .any)["fixWord.author"].waitForExistence(timeout: 5))
+        tapWhenEnabled(app.buttons["fixWord.agree"])
+        // Ben and Cat wrote the words and Ann explains, so the phone goes to the author.
+        tapWhenEnabled(app.buttons["fixWord.ready"])
+
+        let field = app.textFields["fixWord.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        replaceText(in: field, with: "river\n")
+        XCTAssertTrue(
+            app.descendants(matching: .any)["fixWord.problem"].waitForExistence(timeout: 5),
+            "a word already in the hat, or the same word, should be refused"
+        )
+        field.tap()
+        replaceText(in: field, with: "Lantern")
+        app.navigationBars.buttons["Save"].tap()
+
+        XCTAssertTrue(app.descendants(matching: .any)["game.paused.changeNote"].waitForExistence(timeout: 5))
+        app.buttons["game.pause"].tap()
+        let card = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Lantern'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "the card should show the changed word")
+    }
+
+    @MainActor
     func testEndGameLeavesTheLoopAndClearsTheSave() throws {
         let app = launchIntoTestGame()
         let endGame = app.buttons["game.endGame"]
@@ -296,6 +328,13 @@ private extension HatGameUITests {
     @MainActor
     func startRound(in app: XCUIApplication) {
         tapWhenEnabled(app.buttons["roundIntro.start"])
+    }
+
+    /// Empties a focused field and types `text` into it.
+    @MainActor
+    func replaceText(in field: XCUIElement, with text: String) {
+        let length = (field.value as? String)?.count ?? 0
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: length + 2) + text)
     }
 
     /// Waits for `button` to exist and become enabled, then taps it. Next

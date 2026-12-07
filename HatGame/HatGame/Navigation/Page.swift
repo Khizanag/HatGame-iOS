@@ -170,6 +170,12 @@ extension Page {
         }
     }
 
+    static var fixWord: Page<FixWordSheet> {
+        Page<FixWordSheet>(id: "fixWord") {
+            FixWordSheet()
+        }
+    }
+
     static var createOnlineTeam: Page<OnlineTeamCreationView> {
         Page<OnlineTeamCreationView>(id: "createOnlineTeam") {
             OnlineTeamCreationView()

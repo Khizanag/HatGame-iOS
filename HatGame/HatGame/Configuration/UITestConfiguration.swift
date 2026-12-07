@@ -107,10 +107,13 @@ enum UITestConfiguration {
 // MARK: - UI test game
 extension GameConfiguration {
     /// Two teams of two and a two-word hat: the shortest game that still
-    /// exercises turns, rotation, and every round.
+    /// exercises turns, rotation, and every round. Ben and Cat wrote the
+    /// words, so changing one passes the phone away from Ann, who explains first.
     static var uiTestGame: GameConfiguration {
         let alphaId = UUID()
         let betaId = UUID()
+        let ben = Player(name: "Ben", teamId: alphaId)
+        let cat = Player(name: "Cat", teamId: betaId)
         return GameConfiguration(
             wordsPerPlayer: 1,
             roundDuration: 60,
@@ -119,17 +122,17 @@ extension GameConfiguration {
                 Team(
                     id: alphaId,
                     name: "Alpha",
-                    players: [Player(name: "Ann", teamId: alphaId), Player(name: "Ben", teamId: alphaId)],
+                    players: [Player(name: "Ann", teamId: alphaId), ben],
                     color: TeamDefaultColorGenerator.defaultColors[0]
                 ),
                 Team(
                     id: betaId,
                     name: "Beta",
-                    players: [Player(name: "Cat", teamId: betaId), Player(name: "Dan", teamId: betaId)],
+                    players: [cat, Player(name: "Dan", teamId: betaId)],
                     color: TeamDefaultColorGenerator.defaultColors[1]
                 ),
             ],
-            words: [Word(text: "apple"), Word(text: "river")]
+            words: [Word(text: "apple", authorId: cat.id), Word(text: "river", authorId: ben.id)]
         )
     }
 }

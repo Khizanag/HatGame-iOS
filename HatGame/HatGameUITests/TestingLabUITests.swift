@@ -40,7 +40,7 @@ final class TestingLabUITests: XCTestCase {
     func testANoteGoesWhereItsChangeIs() throws {
         let app = launch(["-openTestingLab", "YES"])
         XCTAssertTrue(app.staticTexts["In This Build"].waitForExistence(timeout: 10))
-        let note = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Every round opens on its intro'")).firstMatch
+        let note = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Change the word on a paused card'")).firstMatch
         XCTAssertTrue(note.waitForExistence(timeout: 5))
         note.tap()
 

@@ -93,19 +93,7 @@ private extension NextTeamView {
         VStack(spacing: DesignBook.Spacing.sm) {
             ZStack {
                 HeroGlow(.team, fill: team.color, opacity: DesignBook.Opacity.light)
-                Circle()
-                    .fill(team.color.opacity(DesignBook.Opacity.tint))
-                    .frame(width: DesignBook.Size.heroEmblem, height: DesignBook.Size.heroEmblem)
-                Circle()
-                    .strokeBorder(
-                        team.color.opacity(DesignBook.Opacity.disabled),
-                        lineWidth: DesignBook.Size.strokeThick
-                    )
-                    .frame(width: DesignBook.Size.heroEmblem, height: DesignBook.Size.heroEmblem)
-                Text(verbatim: initial)
-                    .font(DesignBook.Font.displayLarge)
-                    .foregroundStyle(DesignBook.Color.teamText(for: team.color))
-                    .contentTransition(.interpolate)
+                TeamEmblem(name: handOffPlayer?.name ?? team.name, color: team.color)
             }
             .accessibilityHidden(true)
             .decorativeHeroSizing()
@@ -135,10 +123,6 @@ private extension NextTeamView {
             }
         }
         .padding(.top, DesignBook.Spacing.sm)
-    }
-
-    var initial: String {
-        (handOffPlayer?.name ?? team.name).first.map { String($0).uppercased() } ?? ""
     }
 
     var scorePill: some View {

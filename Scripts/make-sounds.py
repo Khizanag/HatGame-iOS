@@ -3,9 +3,11 @@
 
 Every effect is built here from sine partials and shaped noise, so the app
 ships no third-party audio. Writes 44.1 kHz mono WAV, then converts each to
-CAF with `afconvert` (macOS). Run from the repository root:
+CAF with `afconvert` (macOS). Run from the repository root; name effects to
+write only those:
 
-    python3 Scripts/make-sounds.py
+    python3 -I Scripts/make-sounds.py
+    python3 -I Scripts/make-sounds.py word-changed
 """
 
 import math
@@ -13,6 +15,7 @@ import os
 import random
 import struct
 import subprocess
+import sys
 import tempfile
 import wave
 
@@ -79,9 +82,11 @@ def sequence(*parts):
 
 
 def note(name):
+    """The frequency of a note such as "A4" or "G#6"."""
     names = {"C": -9, "D": -7, "E": -5, "F": -4, "G": -2, "A": 0, "B": 2}
     octave = int(name[-1])
-    return 440 * 2 ** ((names[name[0]] + 12 * (octave - 4)) / 12)
+    sharp = 1 if "#" in name else 0
+    return 440 * 2 ** ((names[name[0]] + sharp + 12 * (octave - 4)) / 12)
 
 
 BELL = ((1, 1.0), (2, 0.35), (3, 0.12), (4.2, 0.05))
@@ -129,6 +134,16 @@ EFFECTS = {
             tone(note("C6"), 1.6, gain=0.22, decay=1.6, partials=BELL),
         )),
     ),
+    # The word on the card changed: a soft swell with a quick sparkle on top.
+    "word-changed": mix(
+        noise(0.42, gain=0.22, low=0.05, high=0.3, attack=0.16, decay=7),
+        sequence(
+            (0.05, tone(note("E6"), 0.2, gain=0.2, decay=14, partials=BELL)),
+            (0.10, tone(note("G#6"), 0.2, gain=0.2, decay=14, partials=BELL)),
+            (0.15, tone(note("B6"), 0.2, gain=0.22, decay=12, partials=BELL)),
+            (0.20, tone(note("E7"), 0.55, gain=0.26, decay=5, partials=BELL)),
+        ),
+    ),
 }
 
 
@@ -152,11 +167,15 @@ def write(name, samples):
     print(caf)
 
 
-def main():
+def main(names):
+    unknown = [name for name in names if name not in EFFECTS]
+    if unknown:
+        raise SystemExit(f"Unknown effects: {', '.join(unknown)}. Known: {', '.join(EFFECTS)}")
     os.makedirs(OUT, exist_ok=True)
     for name, samples in EFFECTS.items():
-        write(name, silence(0.005) + samples)
+        if not names or name in names:
+            write(name, silence(0.005) + samples)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

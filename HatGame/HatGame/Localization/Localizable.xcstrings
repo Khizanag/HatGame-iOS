@@ -11316,6 +11316,431 @@
           }
         }
       }
+    },
+    "game.paused.changeWord" : {
+      "comment" : "Button on the paused turn: opens changing the word on the card.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Word"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სიტყვის შეცვლა"
+          }
+        }
+      }
+    },
+    "game.paused.changeWord.hint" : {
+      "comment" : "VoiceOver hint of Change Word on the paused turn.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixes a typo or swaps a word that doesn’t suit the players."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ასწორებს შეცდომას ან ცვლის სიტყვას, რომელიც მოთამაშეებს არ შეეფერება."
+          }
+        }
+      }
+    },
+    "game.paused.wordChanged %@" : {
+      "comment" : "Note on the paused turn after the word was changed; the argument is the explainer's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word changed. Give the phone back to %@, then continue."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სიტყვა შეიცვალა. ტელეფონი დაუბრუნეთ ამხსნელს (%@) და გააგრძელეთ."
+          }
+        }
+      }
+    },
+    "game.paused.wordChanged.generic" : {
+      "comment" : "Note on the paused turn after the word was changed, when the explainer is unknown.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word changed. Continue when the explainer has the phone."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სიტყვა შეიცვალა. გააგრძელეთ, როცა ტელეფონი ამხსნელთან იქნება."
+          }
+        }
+      }
+    },
+    "fixWord.title" : {
+      "comment" : "Title of the sheet that changes the word on the card.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Word"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სიტყვის შეცვლა"
+          }
+        }
+      }
+    },
+    "fixWord.agree.title" : {
+      "comment" : "Heading of the first step of changing a word.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change this word?"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შევცვალოთ ეს სიტყვა?"
+          }
+        }
+      }
+    },
+    "fixWord.agree.message" : {
+      "comment" : "Why a word may be changed, and that everyone must agree.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix a typo, or swap a word that doesn’t suit the players. Change it only if everyone playing agrees."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაასწორეთ შეცდომა ან შეცვალეთ სიტყვა, რომელიც მოთამაშეებს არ შეეფერება. შეცვალეთ მხოლოდ მაშინ, თუ ყველა მოთამაშე თანახმაა."
+          }
+        }
+      }
+    },
+    "fixWord.agree.button" : {
+      "comment" : "Button: everyone playing agrees to change the word.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone Agrees"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყველა თანახმაა"
+          }
+        }
+      }
+    },
+    "fixWord.agree.hint" : {
+      "comment" : "VoiceOver hint of Everyone Agrees.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goes on to change the word."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გადადის სიტყვის შეცვლაზე."
+          }
+        }
+      }
+    },
+    "fixWord.author.eyebrow" : {
+      "comment" : "Eyebrow over the name of the player who wrote the word.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Written by"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ავტორი"
+          }
+        }
+      }
+    },
+    "fixWord.author.wordList" : {
+      "comment" : "Shown as the author of a word picked from the app's list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The word list"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სიტყვების სია"
+          }
+        }
+      }
+    },
+    "fixWord.author.wordList.detail" : {
+      "comment" : "Who changes a word picked from the app's list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No one wrote it, so whoever is explaining changes it."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ეს სიტყვა არავის დაუწერია, ამიტომ მას ამხსნელი შეცვლის."
+          }
+        }
+      }
+    },
+    "fixWord.author.explaining" : {
+      "comment" : "When the word's author is the explainer holding the phone.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They’re explaining, so they can change it right away."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ავტორი ახლა ხსნის, ამიტომ მას ახლავე შეუძლია შეცვლა."
+          }
+        }
+      }
+    },
+    "fixWord.author.passTo %@" : {
+      "comment" : "When the word's author is another player; the argument is their name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ changes it. Pass them the phone next."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სიტყვას მხოლოდ ავტორი (%@) ცვლის. შემდეგ ტელეფონი მას გადაეცით."
+          }
+        }
+      }
+    },
+    "fixWord.handOff.message %@" : {
+      "comment" : "Under the author's name while the phone is passed to them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ should see the word."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სიტყვა მხოლოდ ავტორმა (%@) უნდა ნახოს."
+          }
+        }
+      }
+    },
+    "fixWord.handOff.ready %@" : {
+      "comment" : "Button the word's author presses once they have the phone; the argument is their name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’m %@"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მე ვარ %@"
+          }
+        }
+      }
+    },
+    "fixWord.edit.current" : {
+      "comment" : "Eyebrow over the word as it is before the change.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the card now"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ახლა ბარათზეა"
+          }
+        }
+      }
+    },
+    "fixWord.edit.field" : {
+      "comment" : "VoiceOver label of the field for the changed word.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New word"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ახალი სიტყვა"
+          }
+        }
+      }
+    },
+    "fixWord.edit.placeholder" : {
+      "comment" : "Placeholder of the field for the changed word.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type the word"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩაწერეთ სიტყვა"
+          }
+        }
+      }
+    },
+    "fixWord.edit.save" : {
+      "comment" : "Confirms the changed word.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შენახვა"
+          }
+        }
+      }
+    },
+    "fixWord.edit.giveBack %@" : {
+      "comment" : "Reminder to the author; the argument is the explainer's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once it’s saved, give the phone back to %@."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შენახვის შემდეგ ტელეფონი დაუბრუნეთ ამხსნელს (%@)."
+          }
+        }
+      }
+    },
+    "fixWord.problem.empty" : {
+      "comment" : "Refusal: the new word is blank.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type the new word."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩაწერეთ ახალი სიტყვა."
+          }
+        }
+      }
+    },
+    "fixWord.problem.unchanged" : {
+      "comment" : "Refusal: the new word is the same as the old one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s the same word. Change it, or close to keep it."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ეს იგივე სიტყვაა. შეცვალეთ ან დახურეთ, რომ დარჩეს."
+          }
+        }
+      }
+    },
+    "fixWord.problem.duplicate" : {
+      "comment" : "Refusal: the new word repeats another word of the game.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That word is already in the hat."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ეს სიტყვა უკვე ქუდშია."
+          }
+        }
+      }
+    },
+    "fixWord.changed" : {
+      "comment" : "VoiceOver announcement after a word was changed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word changed"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სიტყვა შეიცვალა"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

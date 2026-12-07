@@ -132,6 +132,15 @@ extension GameEngine {
         }
     }
 
+    /// Changes the word on the card while the turn is paused, with a sound
+    /// so everyone hears the hat change. Ignored when the rules refuse it.
+    func fixCurrentWord(to text: String) {
+        let fixed = GameRules.fixCurrentWord(state, to: text)
+        guard fixed != state else { return }
+        apply(fixed)
+        sound.play(.wordChanged)
+    }
+
     func giveUp() {
         if expireIfTimeIsUp() { return }
         apply(GameRules.giveUp(state, remaining: liveRemaining()))

@@ -26,6 +26,7 @@ The explainer sees the **current word** and conveys it to the guessers under the
 - **Got It** — the word was guessed. It scores **one point** for the team, leaves the hat, and the next random word from the hat appears.
 - **Skip** — pass on the current word (see [Skipping](#skipping)).
 - **Pause / Resume** — stop and restart the clock. On a hardware keyboard, Escape pauses and resumes.
+- **Change Word** — on the pause screen, fix or replace the word on the card (see [Changing a word](#changing-a-word)).
 - **Give Up** — end the turn early (after a confirmation). The clock pauses while the confirmation is up, so time can't run out behind it. Giving up is treated the same as the timer running out.
 
 With VoiceOver, Got It and Skip are named actions on the word card; double-tapping the card does nothing, so a word is never scored by accident.
@@ -41,6 +42,17 @@ Skipping lets the explainer pass on a hard word and come back to it later in the
 - Each skip costs the team the game's **skip penalty** — **1 point by default**, configurable from none to three. The Skip button shows the cost ("Skip −1"), and the turn's live score drops with each skip. See [Scoring](scoring.md#points).
 - A skip that lands after the clock has run out is refused, so it never costs a point.
 - Skipping is only possible when **more than one word remains** in the hat (otherwise there is nothing to swap to). When skipping is off, or only one word is left, the skip action is unavailable.
+
+## Changing a word
+
+A word in the hat can turn out wrong for the table: a typo, a word nobody knows, or one that gives too much away. While a turn is **paused**, **Change Word** replaces the word on the card.
+
+1. **Everyone agrees.** The first screen asks the whole table to agree to the change and names the word's **author**, without showing the word.
+2. **The author changes it.** If someone other than the explainer wrote the word, the phone goes to them: they know what they meant. A word picked from the word list has no author, so the explainer changes it.
+3. **The new word is checked on Save.** It can't be blank, the same as before, or a word already in the hat (ignoring case, accents, and width). Fixing only the case counts as a change.
+4. **Saving plays a sound** and the pause screen notes the change and who gets the phone back. The turn stays paused until the explainer continues.
+
+The changed word keeps its place: same author, still in the hat, scored and dealt in later rounds as the new word. Play Again deals it too. Online and nearby turns have no pause, so they have no Change Word.
 
 ## How a turn ends
 

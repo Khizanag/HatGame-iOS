@@ -12,6 +12,8 @@ extension DesignBook {
         // MARK: - Button Sizes
         public static let floatingButtonSize: CGFloat = 56
         public static let pauseButtonWidth: CGFloat = 216
+        /// The note on the paused screen after the word on the card changed.
+        public static let pauseNoteWidth: CGFloat = 324
         public static let touchTargetSize: CGFloat = 44
 
         // MARK: - Corner Radius
@@ -73,6 +75,8 @@ extension DesignBook {
         public static let heroDiscCompact: CGFloat = 84
         /// The ring around the team whose turn is next, and a success emblem.
         public static let heroEmblem: CGFloat = 120
+        /// A person's emblem beside their name in a card, such as a word's author.
+        public static let rowEmblem: CGFloat = 56
         /// The disc on a turn's results header.
         public static let heroBadge: CGFloat = 88
         /// The trophy disc on a revealed team card.

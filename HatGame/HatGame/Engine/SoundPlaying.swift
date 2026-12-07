@@ -32,6 +32,8 @@ enum GameSound: CaseIterable, Sendable {
     case roundComplete
     /// The winner is revealed.
     case win
+    /// The word on the card was changed mid-turn.
+    case wordChanged
 
     var resource: String {
         switch self {
@@ -43,6 +45,7 @@ enum GameSound: CaseIterable, Sendable {
         case .timeUp: "time-up"
         case .roundComplete: "round-complete"
         case .win: "win"
+        case .wordChanged: "word-changed"
         }
     }
 
@@ -51,7 +54,7 @@ enum GameSound: CaseIterable, Sendable {
         switch self {
         case .tick: 0.45
         case .gotIt, .skip: 0.6
-        case .countdown, .go: 0.75
+        case .countdown, .go, .wordChanged: 0.75
         case .timeUp, .roundComplete, .win: 1
         }
     }

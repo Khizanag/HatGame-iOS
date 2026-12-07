@@ -47,12 +47,12 @@ After all three rounds, the highest total score wins.
 - A game that feels like one: each round opens on its intro, every turn starts on a 3-2-1-Go countdown, words are dealt as cards you fling away, the score pops as you go, and the game ends on a podium with a winner reveal.
 - Real-time scoring and round-by-round standings.
 - History of every game played on the device, with a recap of each: the scoreboard by round, the best explainer and best turn, and every turn's words.
-- Pause and resume during a turn.
+- Pause and resume during a turn. While paused, Change Word fixes or replaces the word on the card: the table agrees, and the phone goes to the word's author to change it.
 - Five app icons (Classic, Sunset, Neon, Vintage, Minimal).
 - Light / Dark / System appearance.
 - Localized in English and Georgian, switchable in-app.
 - Left- and right-handed layouts.
-- Game sounds (countdown, each word, the last seconds, time's up, the win), allow-duplicate-words, and a built-in feedback form.
+- Game sounds (countdown, each word, the last seconds, time's up, a changed word, the win), allow-duplicate-words, and a built-in feedback form.
 
 ## Technical overview
 

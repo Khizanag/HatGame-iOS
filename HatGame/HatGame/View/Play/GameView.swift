@@ -6,18 +6,22 @@
 //
 
 import DesignBook
+import Navigation
 import SwiftUI
 
 /// The timed turn. Renders the engine's state and forwards intents; the clock,
 /// scoring, and the end of the turn all live in `GameEngine`.
 struct GameView: View {
     @Environment(GameEngine.self) private var engine
+    @Environment(Navigator.self) private var navigator
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var isGiveUpConfirmationPresented = false
     /// Whether opening the give-up alert paused a running clock, so Cancel resumes it.
     @State private var didPauseForGiveUp = false
+    /// The word changed during this pause, until the turn goes on.
+    @State private var changedWordId: Word.ID?
 
     private var team: Team? { engine.state.currentTeam }
     private var tint: Color { team?.color ?? TeamDefaultColorGenerator.defaultColors[0] }
@@ -38,25 +42,41 @@ struct GameView: View {
             }
             .haptic(.success, trigger: guessedCount) { old, new in new > old }
             .haptic(.selection, trigger: skippedCount) { old, new in new > old }
+            .modifier(
+                WordChangeTracking(
+                    word: engine.state.currentWord,
+                    isPaused: engine.isPaused,
+                    changedWordId: $changedWordId
+                )
+            )
             .alert(localized("game.giveUp.title"), isPresented: $isGiveUpConfirmationPresented) {
                 giveUpAlertActions
             } message: {
                 Text(localized("game.giveUp.confirmationMessage"))
             }
-            .overlay {
-                if isShowingPausedOverlay {
-                    GamePausedOverlay(onResume: togglePause)
-                        .transition(.opacity)
-                        .accessibilityAddTraits(.isModal)
-                        .accessibilityIdentifier("game.pausedOverlay")
-                }
-            }
+            .overlay { pausedOverlay }
             .animation(reduceMotion ? nil : DesignBook.Motion.smooth, value: engine.isPaused)
     }
 }
 
 // MARK: - Subviews
 private extension GameView {
+    @ViewBuilder
+    var pausedOverlay: some View {
+        if isShowingPausedOverlay {
+            GamePausedOverlay(
+                changeNote: changeNote,
+                onResume: togglePause,
+                onChangeWord: changeWordAction
+            )
+            .transition(.opacity)
+            // A container, so its buttons keep their own identifiers.
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+            .accessibilityIdentifier("game.pausedOverlay")
+        }
+    }
+
     var content: some View {
         VStack(spacing: DesignBook.Spacing.lg) {
             if let team {
@@ -73,7 +93,8 @@ private extension GameView {
             .padding(.top, DesignBook.Spacing.sm)
 
             TurnPlayArea(
-                word: engine.state.currentWord.map { DeckWord(id: $0.id.uuidString, text: $0.text) },
+                // A changed word is dealt as a new card.
+                word: engine.state.currentWord.map { DeckWord(id: "\($0.id.uuidString)-\($0.text)", text: $0.text) },
                 tint: tint,
                 skip: engine.state.settings.isSkippingEnabled
                     ? SkipOption(penalty: skipPenalty, isEnabled: engine.canSkip)
@@ -182,6 +203,19 @@ private extension GameView {
         engine.togglePause()
     }
 
+    /// Change Word, offered only while the paused turn has a word to change.
+    var changeWordAction: (() -> Void)? {
+        guard GameRules.canFixCurrentWord(engine.state) else { return nil }
+        return { navigator.presentSheet(.fixWord) }
+    }
+
+    var changeNote: String? {
+        guard let changedWordId, changedWordId == engine.state.currentWordId else { return nil }
+        let explainer = engine.state.currentTeam.flatMap(engine.state.explainer(for:))
+        return explainer.map { localized("game.paused.wordChanged \($0.name)") }
+            ?? localized("game.paused.wordChanged.generic")
+    }
+
     /// Pauses the clock while the alert is up, so time can't run out (and end
     /// the turn a second time) behind the confirmation.
     func presentGiveUpConfirmation() {
@@ -202,5 +236,47 @@ private extension GameView {
     func announceTimeLeft(at seconds: Int) {
         guard !engine.isPaused, seconds == 10 || seconds == 5 else { return }
         AccessibilityNotification.Announcement(localized("game.timer.accessibility.seconds \(seconds)")).post()
+    }
+}
+
+// MARK: - Word changes
+/// Notices the word on the card being changed during a pause: the success
+/// haptic, and which word changed, so the paused screen can say so until
+/// the turn goes on.
+private struct WordChangeTracking: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    let word: Word?
+    let isPaused: Bool
+    @Binding var changedWordId: Word.ID?
+
+    func body(content: Content) -> some View {
+        content
+            .haptic(.success, trigger: word, when: wasChanged)
+            .onChange(of: word) { old, new in
+                noteChange(from: old, to: new)
+            }
+            .onChange(of: isPaused) { _, isPaused in
+                if !isPaused { changedWordId = nil }
+            }
+    }
+}
+
+// MARK: - Change detection
+private extension WordChangeTracking {
+    /// The same word with new text: it was changed, not dealt.
+    func wasChanged(from old: Word?, to new: Word?) -> Bool {
+        guard let old, let new else { return false }
+        return old.id == new.id && old.text != new.text
+    }
+
+    func noteChange(from old: Word?, to new: Word?) {
+        if wasChanged(from: old, to: new) {
+            withAnimation(reduceMotion ? nil : DesignBook.Motion.bouncy) {
+                changedWordId = new?.id
+            }
+        } else if old?.id != new?.id {
+            changedWordId = nil
+        }
     }
 }

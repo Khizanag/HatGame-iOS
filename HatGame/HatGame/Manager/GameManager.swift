@@ -145,6 +145,16 @@ extension GameManager {
         engine.rematch()
     }
 
+    /// Changes the word on the card mid-turn, and in the setup too, so Play
+    /// Again deals the changed word rather than the old one.
+    func fixCurrentWord(to text: String) {
+        engine.fixCurrentWord(to: text)
+        guard let word = engine.state.currentWord,
+              let index = configuration.words.firstIndex(where: { $0.id == word.id })
+        else { return }
+        configuration.words[index] = word
+    }
+
     /// New Words: same teams, the hat is emptied for fresh words.
     func startOverWithNewWords() {
         engine.newWords()
