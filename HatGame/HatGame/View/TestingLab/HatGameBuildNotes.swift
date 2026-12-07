@@ -16,7 +16,7 @@ struct HatGameBuildNotes {
 
 // MARK: - Notes
 private extension HatGameBuildNotes {
-    static let commit = "pending"
+    static let commit = "dafa5a6"
 
     var changeWord: BuildNote {
         BuildNote(
