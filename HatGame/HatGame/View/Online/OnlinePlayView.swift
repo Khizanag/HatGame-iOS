@@ -119,8 +119,12 @@ private extension OnlinePlayView {
             .frame(width: DesignBook.Size.onlineTimerSize, height: DesignBook.Size.onlineTimerSize)
             .padding(.top, DesignBook.Spacing.sm)
 
-            wordSection
-            actionRow
+            if wordLoadFailed, currentWord == nil {
+                wordLoadErrorCard
+                    .frame(maxHeight: .infinity)
+            } else {
+                playArea
+            }
 
             GameProgressFooter(
                 passed: totalWordCount - remainingWordCount,
@@ -153,31 +157,15 @@ private extension OnlinePlayView {
         isSkippingAllowed && remainingWordCount > 1
     }
 
-    @ViewBuilder
-    var wordSection: some View {
-        if let word = currentWord {
-            WordCard(
-                word: word.text,
-                teamTint: tint,
-                onGuessed: markGuessed,
-                onSkip: skipCurrentWord,
-                isSkipEnabled: isSkipEnabled
-            )
-            .id(word.id)
-            .transition(
-                .asymmetric(
-                    insertion: reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.92)),
-                    removal: .opacity
-                )
-            )
-        } else if wordLoadFailed {
-            wordLoadErrorCard
-        } else {
-            RoundedRectangle(cornerRadius: DesignBook.Size.heroCardCornerRadius, style: .continuous)
-                .fill(DesignBook.Color.Background.card)
-                .wordCardFrame()
-                .opacity(DesignBook.Opacity.disabled)
-        }
+    var playArea: some View {
+        TurnPlayArea(
+            word: currentWord.map { DeckWord(id: $0.id, text: $0.text) },
+            tint: tint,
+            skip: isSkippingAllowed ? SkipOption(penalty: skipPenalty, isEnabled: isSkipEnabled) : nil,
+            isEnabled: !isSubmitting,
+            onGuessed: markGuessed,
+            onSkip: skipCurrentWord
+        )
     }
 
     var wordLoadErrorCard: some View {
@@ -185,42 +173,6 @@ private extension OnlinePlayView {
             SecondaryButton(title: localized("common.tryAgain"), icon: "arrow.clockwise") {
                 retryLoadWords()
             }
-        }
-    }
-
-    /// One glass container, so the pair reads as one control group.
-    var actionRow: some View {
-        GlassContainer(spacing: DesignBook.Spacing.md) {
-            actionButtons
-        }
-    }
-
-    var actionButtons: some View {
-        HStack(spacing: DesignBook.Spacing.md) {
-            if isSkippingAllowed {
-                Button(action: skipCurrentWord) {
-                    Label(SkipPenaltyRow.skipTitle(penalty: skipPenalty), systemImage: "arrow.uturn.forward")
-                        .font(DesignBook.Font.title3)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, DesignBook.Spacing.sm)
-                }
-                .glassButtonStyle()
-                .tint(DesignBook.Color.Status.warning)
-                .disabled(!isSkipEnabled || isSubmitting)
-                .keyboardShortcut(.leftArrow, modifiers: [])
-                .accessibilityLabel(Text(SkipPenaltyRow.skipAccessibilityLabel(penalty: skipPenalty)))
-            }
-
-            Button(action: markGuessed) {
-                Label(localized("game.gotIt"), systemImage: "checkmark.circle.fill")
-                    .font(DesignBook.Font.title3)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, DesignBook.Spacing.sm)
-            }
-            .glassProminentButtonStyle()
-            .tint(DesignBook.Color.Status.successFill)
-            .disabled(currentWord == nil || isSubmitting)
-            .keyboardShortcut(.rightArrow, modifiers: [])
         }
     }
 
@@ -275,7 +227,9 @@ private extension OnlinePlayView {
         syncRemainingSeconds()
         announceTimeLeft(from: previous, to: remainingSeconds)
         if previous > 0, remainingSeconds == 0 {
-            SoundPlayer.shared.playTimeUp()
+            SoundPlayer.shared.play(.timeUp)
+        } else if isActivePlayer, previous != remainingSeconds, GameEngine.tickingSeconds.contains(remainingSeconds) {
+            SoundPlayer.shared.play(.tick)
         }
         guard remainingSeconds == 0, isActivePlayer || isCoveringStalledTurn else { return }
         // Retried on every tick until the turn leaves `.playing`, so a failed
@@ -331,12 +285,14 @@ private extension OnlinePlayView {
     func markGuessed() {
         guard isActivePlayer, !isSubmitting, let wordId = gameState?.currentWordId else { return }
         guessCount += 1
+        SoundPlayer.shared.play(remainingWordCount <= 1 ? .roundComplete : .gotIt)
         perform(.markGuessed(wordId: wordId))
     }
 
     func skipCurrentWord() {
         guard isActivePlayer, !isSubmitting, isSkipEnabled, let wordId = gameState?.currentWordId else { return }
         skipCount += 1
+        SoundPlayer.shared.play(.skip)
         perform(.skip(wordId: wordId))
     }
 

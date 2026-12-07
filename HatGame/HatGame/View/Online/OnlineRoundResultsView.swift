@@ -27,13 +27,6 @@ struct OnlineRoundResultsView: View {
     /// On the round-results screen `currentRound` is the round that just ended.
     private var nextRound: OnlineGameRound? { currentRound.next }
 
-    private var roundLeader: OnlineTeam? {
-        teams.max { lhs, rhs in
-            (gameState?.getScore(for: lhs.id, in: currentRound) ?? 0)
-                < (gameState?.getScore(for: rhs.id, in: currentRound) ?? 0)
-        }
-    }
-
     var body: some View {
         content
             .setDefaultStyle()
@@ -55,10 +48,9 @@ struct OnlineRoundResultsView: View {
 private extension OnlineRoundResultsView {
     var content: some View {
         ScrollView {
-            VStack(spacing: DesignBook.Spacing.lg) {
+            VStack(spacing: DesignBook.Spacing.xl) {
                 header
-                roundScoresCard
-                totalScoresCard
+                standings
                 if let nextRound { nextRoundCard(nextRound) }
             }
             .paddingHorizontalDefault()
@@ -72,151 +64,53 @@ private extension OnlineRoundResultsView {
     }
 
     var header: some View {
-        VStack(spacing: DesignBook.Spacing.sm) {
+        VStack(spacing: DesignBook.Spacing.md) {
+            if let nextRound {
+                RoundSteps(current: nextRound.gameRound)
+            }
             Image(systemName: "flag.checkered")
                 .font(DesignBook.IconFont.emoji)
                 .foregroundStyle(DesignBook.Color.Text.primary)
+                .symbolEffect(.bounce, options: .nonRepeating, value: hasCelebrated)
                 .decorativeHeroSizing()
                 .accessibilityHidden(true)
-            Text(localized("onlineRoundResults.roundComplete"))
-                .font(DesignBook.Font.displayLarge)
-                .foregroundStyle(DesignBook.Color.Text.primary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.5)
-            Text(currentRound.title)
-                .font(DesignBook.Font.title1)
-                .foregroundStyle(DesignBook.Color.Text.secondary)
+            VStack(spacing: DesignBook.Spacing.xs) {
+                Text(localized("game.turnResults.roundComplete \(currentRound.gameRound.rawValue)"))
+                    .font(DesignBook.Font.displayMedium)
+                    .foregroundStyle(DesignBook.Color.Text.primary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                Text(currentRound.gameRound.name)
+                    .font(DesignBook.Font.title3)
+                    .foregroundStyle(DesignBook.Color.Text.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
         }
         .padding(.top, DesignBook.Spacing.lg)
     }
 
-    var roundScoresCard: some View {
-        GameCard {
-            VStack(alignment: .leading, spacing: DesignBook.Spacing.md) {
-                Text(localized("onlineRoundResults.roundScores"))
-                    .font(DesignBook.Font.title3)
-                    .foregroundStyle(DesignBook.Color.Text.primary)
-
-                let ranked = teams.enumerated()
-                    .sorted { lhs, rhs in
-                        (gameState?.getScore(for: lhs.element.id, in: currentRound) ?? 0)
-                            > (gameState?.getScore(for: rhs.element.id, in: currentRound) ?? 0)
-                    }
-
-                ForEach(Array(ranked.enumerated()), id: \.element.element.id) { rank, item in
-                    let team = item.element
-                    let isLeader = team.id == roundLeader?.id
-                    HStack(spacing: DesignBook.Spacing.md) {
-                        medalIcon(for: rank).frame(width: DesignBook.Size.medalColumnWidth)
-                        Circle()
-                            .fill(team.color)
-                            .frame(width: DesignBook.Size.dotRegular, height: DesignBook.Size.dotRegular)
-                        Text(team.name)
-                            .font(DesignBook.Font.body)
-                            .foregroundStyle(DesignBook.Color.Text.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                        Spacer()
-                        AnimatedScoreText(
-                            value: gameState?.getScore(for: team.id, in: currentRound) ?? 0,
-                            font: DesignBook.Font.title1,
-                            color: isLeader
-                                ? DesignBook.Color.teamText(for: team.color)
-                                : DesignBook.Color.Text.secondary,
-                            duration: DesignBook.Motion.scoreCountShort
-                        )
-                    }
-                    .accessibilityElement(children: .combine)
-                    .padding(.vertical, DesignBook.Spacing.xs)
-                }
-            }
-        }
-    }
-
-    var totalScoresCard: some View {
-        GameCard {
-            VStack(alignment: .leading, spacing: DesignBook.Spacing.md) {
-                Text(localized("onlineRoundResults.totalScores"))
-                    .font(DesignBook.Font.title3)
-                    .foregroundStyle(DesignBook.Color.Text.primary)
-
-                let ranked = teams.sorted { lhs, rhs in
-                    (gameState?.getTotalScore(for: lhs.id) ?? 0)
-                        > (gameState?.getTotalScore(for: rhs.id) ?? 0)
-                }
-
-                ForEach(Array(ranked.enumerated()), id: \.element.id) { rank, team in
-                    HStack(spacing: DesignBook.Spacing.md) {
-                        Text(verbatim: "\(rank + 1)")
-                            .font(DesignBook.Font.subheadlineSemibold)
-                            .foregroundStyle(rank == 0
-                                ? DesignBook.Color.onAccent(for: team.color)
-                                : DesignBook.Color.Text.primary)
-                            .frame(width: DesignBook.Size.rankBadgeSize, height: DesignBook.Size.rankBadgeSize)
-                            .background {
-                                Circle().fill(rank == 0
-                                    ? team.color
-                                    : DesignBook.Color.Text.tertiary.opacity(DesignBook.Opacity.disabled))
-                            }
-                            .monospacedDigit()
-
-                        Circle()
-                            .fill(team.color)
-                            .frame(width: DesignBook.Size.dotRegular, height: DesignBook.Size.dotRegular)
-
-                        Text(team.name)
-                            .font(DesignBook.Font.body)
-                            .foregroundStyle(DesignBook.Color.Text.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-
-                        Spacer()
-
-                        AnimatedScoreText(
-                            value: gameState?.getTotalScore(for: team.id) ?? 0,
-                            font: DesignBook.Font.title1,
-                            color: rank == 0
-                                ? DesignBook.Color.teamText(for: team.color)
-                                : DesignBook.Color.Text.secondary,
-                            duration: DesignBook.Motion.scoreCountMedium
-                        )
-                    }
-                    .accessibilityElement(children: .combine)
-                    .padding(.vertical, DesignBook.Spacing.xs)
-                }
-            }
+    var standings: some View {
+        section(localized("game.turnResults.afterRound \(currentRound.gameRound.rawValue)")) {
+            RaceStandings(teams: teams, state: gameState, gainedIn: currentRound)
         }
     }
 
     func nextRoundCard(_ round: OnlineGameRound) -> some View {
-        GameCard {
-            VStack(spacing: DesignBook.Spacing.sm) {
-                Text(localized("onlineRoundResults.nextRound"))
-                    .font(DesignBook.Font.caption1Semibold)
-                    .eyebrowUppercase()
-                    .tracking(1.6)
-                    .foregroundStyle(DesignBook.Color.Text.tertiary)
-
-                Text(round.title)
-                    .font(DesignBook.Font.displaySmall)
-                    .foregroundStyle(DesignBook.Color.Text.primary)
-
-                Text(round.description)
-                    .font(DesignBook.Font.body)
-                    .foregroundStyle(DesignBook.Color.Text.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.vertical, DesignBook.Spacing.sm)
+        section(localized("onlineRoundResults.nextRound")) {
+            RoundRuleCard(round: round.gameRound.rules)
         }
     }
 
-    @ViewBuilder
-    func medalIcon(for index: Int) -> some View {
-        // The place as a numbered disc, the leader's filled.
-        Image(systemName: index == 0 ? "\(index + 1).circle.fill" : "\(index + 1).circle")
-            .font(DesignBook.Font.title2)
-            .foregroundStyle(DesignBook.Color.Text.primary)
+    func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: DesignBook.Spacing.md) {
+            Text(title)
+                .font(DesignBook.Font.title3)
+                .foregroundStyle(DesignBook.Color.Text.primary)
+                .accessibilityAddTraits(.isHeader)
+            content()
+        }
     }
 
     @ViewBuilder

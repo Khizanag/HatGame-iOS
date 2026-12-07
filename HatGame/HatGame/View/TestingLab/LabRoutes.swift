@@ -54,5 +54,15 @@ struct LabRoutes {
     func quickGame() {
         present(.uiTestGame)
     }
+
+    /// The quick game after its first turn emptied the hat.
+    func quickGameTurnResults() {
+        present(.uiTestTurnResults)
+    }
+
+    /// The quick game played to the end, on its finale.
+    func quickGameFinale() {
+        present(.uiTestResults)
+    }
 }
 #endif

@@ -50,12 +50,6 @@ struct OnlineTurnResultsView: View {
         currentTeam?.color ?? TeamDefaultColorGenerator.defaultColors[0]
     }
 
-    private var sortedTeams: [OnlineTeam] {
-        teams.sorted { lhs, rhs in
-            (gameState?.getTotalScore(for: lhs.id) ?? 0) > (gameState?.getTotalScore(for: rhs.id) ?? 0)
-        }
-    }
-
     var body: some View {
         content
             .setDefaultStyle()
@@ -140,52 +134,12 @@ private extension OnlineTurnResultsView {
     }
 
     var scoreboardCard: some View {
-        GameCard {
-            VStack(alignment: .leading, spacing: DesignBook.Spacing.md) {
-                Text(localized("onlineTurnResults.standings"))
-                    .font(DesignBook.Font.title3)
-                    .foregroundStyle(DesignBook.Color.Text.primary)
-
-                ForEach(Array(sortedTeams.enumerated()), id: \.element.id) { index, team in
-                    HStack(spacing: DesignBook.Spacing.md) {
-                        Text(verbatim: "\(index + 1)")
-                            .font(DesignBook.Font.subheadlineSemibold)
-                            .foregroundStyle(index == 0
-                                ? DesignBook.Color.onAccent(for: team.color)
-                                : DesignBook.Color.Text.primary)
-                            .frame(width: DesignBook.Size.rankBadgeSize, height: DesignBook.Size.rankBadgeSize)
-                            .background {
-                                Circle().fill(index == 0
-                                    ? team.color
-                                    : DesignBook.Color.Text.tertiary.opacity(DesignBook.Opacity.disabled))
-                            }
-                            .monospacedDigit()
-
-                        Circle()
-                            .fill(team.color)
-                            .frame(width: DesignBook.Size.dotRegular, height: DesignBook.Size.dotRegular)
-
-                        Text(team.name)
-                            .font(DesignBook.Font.body)
-                            .foregroundStyle(DesignBook.Color.Text.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-
-                        Spacer()
-
-                        AnimatedScoreText(
-                            value: gameState?.getTotalScore(for: team.id) ?? 0,
-                            font: DesignBook.Font.title1,
-                            color: index == 0
-                                ? DesignBook.Color.teamText(for: team.color)
-                                : DesignBook.Color.Text.secondary,
-                            duration: DesignBook.Motion.scoreCountShort
-                        )
-                    }
-                    .accessibilityElement(children: .combine)
-                    .padding(.vertical, DesignBook.Spacing.xs)
-                }
-            }
+        VStack(alignment: .leading, spacing: DesignBook.Spacing.md) {
+            Text(localized("onlineTurnResults.standings"))
+                .font(DesignBook.Font.title3)
+                .foregroundStyle(DesignBook.Color.Text.primary)
+                .accessibilityAddTraits(.isHeader)
+            RaceStandings(teams: teams, state: gameState, highlightedTeamId: currentTeam?.id)
         }
     }
 

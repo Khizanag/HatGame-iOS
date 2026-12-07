@@ -62,7 +62,7 @@ private extension HatGameLabSections {
     var switchesSection: some View {
         Section {
             toggle("Haptics", $configuration.isHapticsEnabled, "iphone.radiowaves.left.and.right", .pink)
-            toggle("Time's Up Sound", $configuration.isTimeUpSoundEnabled, "speaker.wave.2.fill", .green)
+            toggle("Game Sounds", $configuration.areGameSoundsEnabled, "speaker.wave.2.fill", .green)
             toggle("Allow Skipping", $configuration.defaultSkippingEnabled, "arrow.uturn.forward", .orange)
             toggle("Allow Duplicate Words", $configuration.allowDuplicateWords, "doc.on.doc.fill", .purple)
             toggle("Right-Handed Layout", $configuration.isRightHanded, "hand.point.right.fill", .blue)

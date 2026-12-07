@@ -17,6 +17,8 @@ struct NextTeamView: View {
 
     let round: GameRound
     let team: Team
+    /// Starts the turn with the chosen explainer (on the team's first turn).
+    let onStart: (Int?) -> Void
 
     @State private var selectedExplainerIndex: Int = 0
     @State private var isRandomizingExplainer: Bool = false
@@ -28,6 +30,11 @@ struct NextTeamView: View {
     @ScaledMetric(relativeTo: .body) private var selectionIndicatorSize = DesignBook.Size.selectionIndicatorSize
 
     private var isFirstPlay: Bool { engine.state.canSelectExplainer(for: team) }
+    /// Who the phone goes to: the pick so far on a first turn, else the rotation's.
+    private var handOffPlayer: Player? {
+        isFirstPlay ? team.players[safe: selectedExplainerIndex] : currentExplainer
+    }
+    private var carriedSeconds: Int? { engine.state.carryOverSeconds[team.id] }
     private var currentExplainer: Player? { engine.state.explainer(for: team) }
     private var currentGuessers: [Player] { engine.state.guessers(for: team) }
     private var hasGameStarted: Bool { engine.scoreboard.hasAnyScore }
@@ -62,8 +69,14 @@ private extension NextTeamView {
         ScrollView {
             VStack(spacing: DesignBook.Spacing.lg) {
                 hero
-                rolesCard
-                roundStatusCard
+                // A first turn picks its explainer before anything else.
+                if isFirstPlay {
+                    rolesCard
+                    roundStatusCard
+                } else {
+                    roundStatusCard
+                    rolesCard
+                }
             }
             .paddingHorizontalDefault()
             .padding(.bottom, DesignBook.Spacing.xxl)
@@ -74,86 +87,134 @@ private extension NextTeamView {
         }
     }
 
+    /// The hand-off: whose hands the phone goes to, in the team's colour.
+    /// On a first turn it follows the pick below as it changes.
     var hero: some View {
-        VStack(spacing: DesignBook.Spacing.md) {
+        VStack(spacing: DesignBook.Spacing.sm) {
             ZStack {
+                HeroGlow(.team, fill: team.color, opacity: DesignBook.Opacity.light)
                 Circle()
                     .fill(team.color.opacity(DesignBook.Opacity.tint))
                     .frame(width: DesignBook.Size.heroEmblem, height: DesignBook.Size.heroEmblem)
-
                 Circle()
                     .strokeBorder(
                         team.color.opacity(DesignBook.Opacity.disabled),
                         lineWidth: DesignBook.Size.strokeThick
                     )
                     .frame(width: DesignBook.Size.heroEmblem, height: DesignBook.Size.heroEmblem)
-
-                Image(systemName: "target")
-                    .font(DesignBook.IconFont.emoji)
+                Text(verbatim: initial)
+                    .font(DesignBook.Font.displayLarge)
                     .foregroundStyle(DesignBook.Color.teamText(for: team.color))
+                    .contentTransition(.interpolate)
             }
             .accessibilityHidden(true)
             .decorativeHeroSizing()
 
-            Text(team.name)
-                .font(DesignBook.Font.displayLarge)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .foregroundStyle(DesignBook.Color.teamText(for: team.color))
-                .multilineTextAlignment(.center)
+            VStack(spacing: DesignBook.Spacing.xxs) {
+                Text(localized("game.nextTeam.passTo"))
+                    .font(DesignBook.Font.subheadlineSemibold)
+                    .foregroundStyle(DesignBook.Color.Text.secondary)
+                    .eyebrowUppercase()
+                    .tracking(1.4)
+                Text(handOffPlayer?.name ?? team.name)
+                    .font(DesignBook.Font.displayLarge)
+                    .foregroundStyle(DesignBook.Color.teamText(for: team.color))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.interpolate)
+                    .accessibilityIdentifier("nextTeam.explainer")
+                Text(localized("game.nextTeam.explainsFor \(team.name)"))
+                    .font(DesignBook.Font.title3)
+                    .foregroundStyle(DesignBook.Color.Text.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .accessibilityElement(children: .combine)
 
             if hasGameStarted {
-                HStack(spacing: DesignBook.Spacing.xs) {
-                    Image(systemName: "star.fill")
-                        .font(DesignBook.Font.subheadlineSemibold)
-                    AnimatedScoreText(
-                        value: engine.scoreboard.totalScore(for: team),
-                        font: DesignBook.Font.title3,
-                        color: DesignBook.Color.teamText(for: team.color)
-                    )
-                    Text(localized("game.currentScoreLabel.suffix"))
-                        .font(DesignBook.Font.subheadlineSemibold)
-                        .foregroundStyle(DesignBook.Color.Text.tertiary)
-                        .eyebrowUppercase()
-                        .tracking(1.2)
-                }
-                .foregroundStyle(DesignBook.Color.teamText(for: team.color))
-                .padding(.horizontal, DesignBook.Spacing.md)
-                .padding(.vertical, DesignBook.Spacing.sm)
-                .background {
-                    Capsule().fill(team.color.opacity(DesignBook.Opacity.light))
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(localized("game.currentScoreLabel \(engine.scoreboard.totalScore(for: team))")))
+                scorePill
             }
         }
-        .padding(.top, DesignBook.Spacing.md)
+        .padding(.top, DesignBook.Spacing.sm)
     }
 
+    var initial: String {
+        (handOffPlayer?.name ?? team.name).first.map { String($0).uppercased() } ?? ""
+    }
+
+    var scorePill: some View {
+        HStack(spacing: DesignBook.Spacing.xs) {
+            Image(systemName: "star.fill")
+                .font(DesignBook.Font.subheadlineSemibold)
+            AnimatedScoreText(
+                value: engine.scoreboard.totalScore(for: team),
+                font: DesignBook.Font.title3,
+                color: DesignBook.Color.teamText(for: team.color)
+            )
+            Text(localized("game.currentScoreLabel.suffix"))
+                .font(DesignBook.Font.subheadlineSemibold)
+                .foregroundStyle(DesignBook.Color.Text.tertiary)
+                .eyebrowUppercase()
+                .tracking(1.2)
+        }
+        .foregroundStyle(DesignBook.Color.teamText(for: team.color))
+        .padding(.horizontal, DesignBook.Spacing.md)
+        .padding(.vertical, DesignBook.Spacing.sm)
+        .background {
+            Capsule().fill(team.color.opacity(DesignBook.Opacity.light))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(localized("game.currentScoreLabel \(engine.scoreboard.totalScore(for: team))")))
+    }
+
+    /// The round's rule, the last thing to read before the turn, with how
+    /// much of the hat is left and any time carried over.
     var roundStatusCard: some View {
         GameCard {
-            HStack(spacing: DesignBook.Spacing.md) {
-                CircularIconContainer(
-                    icon: "flag.fill",
-                    size: DesignBook.Size.largeIconSize,
-                    iconSize: 22,
-                    color: team.color,
-                    backgroundColor: team.color.opacity(DesignBook.Opacity.light)
-                )
-
-                VStack(alignment: .leading, spacing: DesignBook.Spacing.xxs) {
-                    Text(round.title)
-                        .font(DesignBook.Font.title3)
-                        .foregroundStyle(DesignBook.Color.Text.primary)
-                        .accessibilityIdentifier("nextTeam.roundTitle")
-                    Text(String(format: localized("game.wordsRemainingLabel"), engine.state.remainingWordCount))
-                        .font(DesignBook.Font.subheadline)
-                        .foregroundStyle(DesignBook.Color.Text.secondary)
+            VStack(alignment: .leading, spacing: DesignBook.Spacing.md) {
+                HStack(alignment: .top, spacing: DesignBook.Spacing.md) {
+                    SettingsIconTile(systemImage: round.symbol, tint: DesignBook.Color.Text.accent)
+                    VStack(alignment: .leading, spacing: DesignBook.Spacing.xxs) {
+                        Text(localized("game.nextTeam.round \(round.rawValue) \(round.name)"))
+                            .font(DesignBook.Font.title3)
+                            .foregroundStyle(DesignBook.Color.Text.primary)
+                            .accessibilityIdentifier("nextTeam.roundTitle")
+                        Text(round.description)
+                            .font(DesignBook.Font.subheadline)
+                            .foregroundStyle(DesignBook.Color.Text.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-
-                Spacer()
+                hatProgress
+                if let carriedSeconds {
+                    Label(localized("game.nextTeam.carriedOver \(carriedSeconds)"), systemImage: "timer")
+                        .font(DesignBook.Font.subheadlineSemibold)
+                        .foregroundStyle(DesignBook.Color.Text.primary)
+                }
             }
         }
+    }
+
+    var hatProgress: some View {
+        let total = max(engine.state.words.count, 1)
+        let left = engine.state.remainingWordCount
+        return VStack(alignment: .leading, spacing: DesignBook.Spacing.xs) {
+            HStack {
+                Text(localized("game.nextTeam.wordsLeft"))
+                    .font(DesignBook.Font.caption1Semibold)
+                    .foregroundStyle(DesignBook.Color.Text.tertiary)
+                    .eyebrowUppercase()
+                    .tracking(1.2)
+                Spacer()
+                Text(verbatim: "\(left)/\(engine.state.words.count)")
+                    .font(DesignBook.Font.subheadlineSemibold)
+                    .monospacedDigit()
+                    .foregroundStyle(DesignBook.Color.Text.secondary)
+            }
+            ProgressView(value: Double(left), total: Double(total))
+                .tint(team.color)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(localized("game.nextTeam.wordsLeft.a11y \(left) \(engine.state.words.count)")))
     }
 
     @ViewBuilder
@@ -253,8 +314,8 @@ private extension NextTeamView {
     }
 
     var playButton: some View {
-        PrimaryButton(title: localized("common.buttons.play"), icon: "play.fill") {
-            engine.beginTurn(explainerIndex: isFirstPlay ? selectedExplainerIndex : nil)
+        PrimaryButton(title: localized("game.nextTeam.startTurn"), icon: "play.fill") {
+            onStart(isFirstPlay ? selectedExplainerIndex : nil)
         }
         .keyboardShortcut(.defaultAction)
         .disabled(isRandomizingExplainer || !isPlayArmed)

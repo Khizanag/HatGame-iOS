@@ -8,7 +8,8 @@ Article 6 keeps the accent rare and lets an app name the few marks its identity 
 
 - **The hat:** the hero hat's glow, its disc's rim, the upturned hat's opening glow, and the brand gradient behind Home.
 - **Team colours:** a team's fills, dots, rings, and the tint of its turn. They are a data palette (article 5), and text in a team's colour always goes through `DesignBook.Color.teamText(for:)`.
-- **Progress:** the bar under words being added or drawn, the turn-length slider, and the word steps' current step.
+- **Progress:** the bar under words being added or drawn, the turn-length slider, the word steps' current step, and the current round in the round steps.
+- **The rounds:** the numbered disc on a round's intro, in the brand gradient.
 - **A chosen item's edge:** the checkmark and ring of a picked word source, starting team, explainer, or app icon, as a picker's checkmark does.
 - **Settings tiles and How to Play discs:** a glyph on its own tinted tile (article 7).
 
@@ -33,6 +34,10 @@ On a single-device turn, → is Got It, ← is Skip, and Esc pauses and resumes.
 ### Article 105: one shared device
 
 The in-app Language and Appearance settings deliberately repeat the system's, since one phone is passed around a party. Georgian has no letter case, so uppercase eyebrows go through `eyebrowUppercase()`, never `.textCase(.uppercase)`.
+
+### Article 106: every moment has its beat
+
+Each round opens on its intro, each pass-and-play turn on a 3-2-1-Go countdown that a tap skips, and each game on a podium that rises before the winner is revealed. The beats are sounds behind the one Game Sounds setting, never haptics (article 23), and under Reduce Motion they arrive without motion. The finale's actions wait for the reveal, so a tap meant for the last turn can't skip the result.
 
 ## Exceptions
 

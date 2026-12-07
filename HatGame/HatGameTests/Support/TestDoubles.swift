@@ -37,10 +37,16 @@ actor RecordingGameStore: GameStore {
 
 @MainActor
 final class SoundSpy: SoundPlaying {
-    private(set) var timeUpCount = 0
+    private(set) var played: [GameSound] = []
 
-    func playTimeUp() {
-        timeUpCount += 1
+    var timeUpCount: Int { count(of: .timeUp) }
+
+    func play(_ sound: GameSound) {
+        played.append(sound)
+    }
+
+    func count(of sound: GameSound) -> Int {
+        played.filter { $0 == sound }.count
     }
 }
 

@@ -43,14 +43,16 @@ private extension GameHeaderBar {
     }
 }
 
-/// Live "X points this turn" pill. Bounces when the count changes. The one
-/// score pill, on the turn and on a spectator's screen (constitution
-/// article 30).
+/// Live "X points this turn" pill. Bounces when the count changes, and each
+/// change floats off it as "+1" or "−1". The one score pill, on the turn and
+/// on a spectator's screen (constitution article 30).
 struct TurnScoreBadge: View {
     let points: Int
     let reduceMotion: Bool
     /// What VoiceOver reads; "X points this turn" by default.
     var accessibilityLabel: String?
+
+    @State private var pops: [ScorePop] = []
 
     /// Orange once skip penalties push the turn below zero.
     private var tint: Color {
@@ -77,7 +79,55 @@ struct TurnScoreBadge: View {
                         .strokeBorder(tint.opacity(DesignBook.Opacity.disabled), lineWidth: DesignBook.Size.strokeThin)
                 }
         }
+        .overlay {
+            ForEach(pops) { pop in
+                ScorePopView(pop: pop)
+            }
+        }
         .animation(reduceMotion ? nil : DesignBook.Motion.bouncy, value: points)
+        .onChange(of: points) { old, new in
+            addPop(delta: new - old)
+        }
         .accessibilityLabel(Text(accessibilityLabel ?? localized("game.turn.points.accessibility \(points)")))
+    }
+}
+
+// MARK: - Pops
+private extension TurnScoreBadge {
+    func addPop(delta: Int) {
+        guard !reduceMotion, delta != 0 else { return }
+        let pop = ScorePop(delta: delta)
+        pops.append(pop)
+        Task {
+            try? await Task.sleep(for: DesignBook.Motion.scorePopHold)
+            pops.removeAll { $0.id == pop.id }
+        }
+    }
+}
+
+private struct ScorePop: Identifiable {
+    let id = UUID()
+    let delta: Int
+}
+
+/// "+1" rising off the score and fading.
+private struct ScorePopView: View {
+    let pop: ScorePop
+
+    @State private var hasRisen = false
+
+    var body: some View {
+        Text(verbatim: pop.delta > 0 ? "+\(pop.delta)" : "\u{2212}\(abs(pop.delta))")
+            .font(DesignBook.Font.title2)
+            .monospacedDigit()
+            .foregroundStyle(pop.delta > 0 ? DesignBook.Color.Status.success : DesignBook.Color.Status.warning)
+            .offset(y: hasRisen ? -DesignBook.Size.cardMedium : 0)
+            .scaleEffect(hasRisen ? 1.15 : 0.7)
+            .opacity(hasRisen ? 0 : 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear {
+                withAnimation(DesignBook.Motion.scorePop) { hasRisen = true }
+            }
     }
 }

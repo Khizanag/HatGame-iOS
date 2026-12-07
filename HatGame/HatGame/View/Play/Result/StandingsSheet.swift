@@ -5,17 +5,22 @@
 //  Created by Giga Khizanishvili on 16.11.26.
 //
 
+import DesignBook
 import SwiftUI
 
 /// The mid-game standings, presented as a view-only sheet over the game
-/// loop: medium or large, with the standard Close button (and Escape) for
-/// platforms without a swipe-down gesture.
+/// loop: the race, then every round's points so far. Medium or large, with
+/// the standard Close button (and Escape) for platforms without a
+/// swipe-down gesture.
 struct StandingsSheet: View {
+    @Environment(GameEngine.self) private var engine
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            ResultsView()
+            content
+                .navigationTitle(localized("game.standings.title"))
+                .setDefaultStyle()
                 .toolbar {
                     CloseToolbarItem { dismiss() }
                 }
@@ -24,6 +29,20 @@ struct StandingsSheet: View {
         // system turns it opaque.
         .environment(\.showsScreenBackground, false)
         .presentationDetents([.medium, .large])
+    }
+}
+
+// MARK: - Composition
+private extension StandingsSheet {
+    var content: some View {
+        ScrollView {
+            VStack(spacing: DesignBook.Spacing.xl) {
+                RaceStandings(scoreboard: engine.scoreboard)
+                GameRecapScoreboard(record: GameRecord(state: engine.state, outcome: .endedEarly, endedAt: .now))
+            }
+            .paddingHorizontalDefault()
+            .padding(.vertical, DesignBook.Spacing.lg)
+        }
     }
 }
 

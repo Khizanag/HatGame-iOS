@@ -34,6 +34,8 @@ final class GameEngine {
 
     /// Seconds of countdown between snapshots of a running turn.
     private static let snapshotInterval = 5
+    /// The last seconds of a turn, each of which ticks.
+    static let tickingSeconds = 1...5
 
     /// - Parameter state: A fresh `.setup` state, or a saved game. A saved game
     ///   that was mid-turn comes back paused with its remaining time.
@@ -99,12 +101,18 @@ extension GameEngine {
             expire()
             return
         }
-        apply(GameRules.guess(state, remaining: remaining, using: &generator))
+        let guessed = GameRules.guess(state, remaining: remaining, using: &generator)
+        guard guessed != state else { return }
+        apply(guessed)
+        sound.play(guessed.phase == .turnResults ? .roundComplete : .gotIt)
     }
 
     func skip() {
         if expireIfTimeIsUp() { return }
-        apply(GameRules.skip(state, using: &generator))
+        let skipped = GameRules.skip(state, using: &generator)
+        guard skipped != state else { return }
+        apply(skipped)
+        sound.play(.skip)
     }
 
     func pause() {
@@ -183,7 +191,7 @@ private extension GameEngine {
         guard state.phase == .playing else { return }
         apply(GameRules.expire(state))
         remainingSeconds = 0
-        sound.playTimeUp()
+        sound.play(.timeUp)
     }
 
     /// A tap that lands after the clock hit zero but before the tick ran is
@@ -250,7 +258,11 @@ private extension GameEngine {
         if turnClock.isExpired(at: current) {
             expire()
         } else {
+            let previous = remainingSeconds
             remainingSeconds = turnClock.displayedSeconds(at: current)
+            if remainingSeconds != previous, Self.tickingSeconds.contains(remainingSeconds) {
+                sound.play(.tick)
+            }
             // Transitions already save; this bounds what a crash mid-turn loses.
             if remainingSeconds.isMultiple(of: Self.snapshotInterval) {
                 persist()

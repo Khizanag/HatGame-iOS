@@ -72,9 +72,16 @@ private extension GameView {
             .frame(width: timerSize, height: timerSize)
             .padding(.top, DesignBook.Spacing.sm)
 
-            wordSection
-
-            actionButtons
+            TurnPlayArea(
+                word: engine.state.currentWord.map { DeckWord(id: $0.id.uuidString, text: $0.text) },
+                tint: tint,
+                skip: engine.state.settings.isSkippingEnabled
+                    ? SkipOption(penalty: skipPenalty, isEnabled: engine.canSkip)
+                    : nil,
+                isEnabled: !engine.isPaused,
+                onGuessed: markCurrentWordGuessed,
+                onSkip: skipCurrentWord
+            )
 
             GameProgressFooter(
                 passed: engine.state.words.count - engine.state.remainingWordCount,
@@ -93,80 +100,6 @@ private extension GameView {
             content
             ScrollView { content }
         }
-    }
-
-    @ViewBuilder
-    var wordSection: some View {
-        if let word = engine.state.currentWord {
-            WordCard(
-                word: word.text,
-                teamTint: tint,
-                onGuessed: markCurrentWordGuessed,
-                onSkip: skipCurrentWord,
-                isSkipEnabled: engine.canSkip
-            )
-            .id(word.id)
-            .transition(
-                .asymmetric(
-                    insertion: reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.92)),
-                    removal: .opacity
-                )
-            )
-        } else {
-            RoundedRectangle(cornerRadius: DesignBook.Size.heroCardCornerRadius, style: .continuous)
-                .fill(DesignBook.Color.Background.card)
-                .wordCardFrame()
-                .opacity(DesignBook.Opacity.disabled)
-        }
-    }
-
-    /// Side by side normally; stacked at accessibility sizes, where two
-    /// half-width buttons would truncate their labels. One glass container,
-    /// so the pair reads as one control group.
-    var actionButtons: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: DesignBook.Spacing.sm))
-            : AnyLayout(HStackLayout(spacing: DesignBook.Spacing.md))
-        return GlassContainer(spacing: DesignBook.Spacing.md) {
-            layout {
-                skipButton
-                gotItButton
-            }
-        }
-    }
-
-    @ViewBuilder
-    var skipButton: some View {
-        if engine.state.settings.isSkippingEnabled {
-            Button(action: skipCurrentWord) {
-                Label(SkipPenaltyRow.skipTitle(penalty: skipPenalty), systemImage: "arrow.uturn.forward")
-                    .font(DesignBook.Font.title3)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, DesignBook.Spacing.sm)
-            }
-            .glassButtonStyle()
-            .tint(DesignBook.Color.Status.warning)
-            .disabled(!engine.canSkip)
-            .keyboardShortcut(.leftArrow, modifiers: [])
-            .accessibilityLabel(Text(SkipPenaltyRow.skipAccessibilityLabel(penalty: skipPenalty)))
-            .accessibilityIdentifier("game.skip")
-        }
-    }
-
-    var gotItButton: some View {
-        Button(action: markCurrentWordGuessed) {
-            Label(localized("game.gotIt"), systemImage: "checkmark.circle.fill")
-                .font(DesignBook.Font.title3)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, DesignBook.Spacing.sm)
-        }
-        .glassProminentButtonStyle()
-        .tint(DesignBook.Color.Status.successFill)
-        .disabled(engine.isPaused || engine.state.currentWord == nil)
-        .keyboardShortcut(.rightArrow, modifiers: [])
-        .accessibilityIdentifier("game.gotIt")
     }
 
     /// Give Up stays text, the HIG's exception for an action no symbol says:
@@ -233,14 +166,14 @@ private extension GameView {
 
     func markCurrentWordGuessed() {
         guard !engine.isPaused, engine.state.currentWord != nil else { return }
-        withAnimation(reduceMotion ? nil : DesignBook.Motion.smooth) {
+        withAnimation(reduceMotion ? nil : DesignBook.Motion.cardRise) {
             engine.guess()
         }
     }
 
     func skipCurrentWord() {
         guard engine.canSkip else { return }
-        withAnimation(reduceMotion ? nil : DesignBook.Motion.smooth) {
+        withAnimation(reduceMotion ? nil : DesignBook.Motion.cardRise) {
             engine.skip()
         }
     }

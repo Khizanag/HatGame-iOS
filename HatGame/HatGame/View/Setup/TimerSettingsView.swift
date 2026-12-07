@@ -23,6 +23,7 @@ struct TimerSettingsView: View {
     var body: some View {
         content
             .navigationTitle(localized("timerSettings.title"))
+            .setupStep(.timer)
             .setDefaultStyle()
             .onAppear(perform: loadConfiguration)
     }

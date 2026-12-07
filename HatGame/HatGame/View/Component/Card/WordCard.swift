@@ -8,33 +8,30 @@
 import DesignBook
 import SwiftUI
 
-/// The hero word card during a turn. Got It and Skip are the buttons below
-/// it; VoiceOver gets them as named actions on the card.
+/// The face of a word card on the turn's deck: the word, large, on the
+/// brand's backdrop, lifted in the team's colour. A card being dragged or
+/// thrown shows the stamp of what it is becoming. Purely visual: the deck
+/// (`TurnPlayArea`) gives it its gestures and its VoiceOver actions.
 struct WordCard: View {
     let word: String
     let teamTint: Color
-    let onGuessed: () -> Void
-    let onSkip: () -> Void
-    /// Whether skipping is currently allowed. Disabled when only the last word remains.
-    let isSkipEnabled: Bool
+    /// What the card is becoming, and how sure: 0 hides the stamp, 1 shows it.
+    var stamp: CardExit?
+    var stampOpacity: Double = 0
 
     var body: some View {
         ZStack {
             cardBackground
             wordText
         }
-        .wordCardFrame()
-        // Scoring is never the default (double-tap) action: Got It and Skip
-        // are named actions, so a stray double-tap can't score a word.
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(localized("game.card.accessibility.word \(word)")))
-        .accessibilityHint(Text(localized("game.card.accessibility.hint")))
-        .accessibilityActions {
-            Button(localized("game.gotIt"), action: onGuessed)
-            if isSkipEnabled {
-                Button(localized("game.skip"), action: onSkip)
+        .overlay(alignment: stamp == .skipped ? .topTrailing : .topLeading) {
+            if let stamp {
+                CardStamp(exit: stamp)
+                    .opacity(stampOpacity)
+                    .padding(DesignBook.Spacing.lg)
             }
         }
+        .wordCardFrame()
     }
 }
 
@@ -47,6 +44,10 @@ private extension WordCard {
                 RoundedRectangle(cornerRadius: DesignBook.Size.heroCardCornerRadius, style: .continuous)
                     .fill(DesignBook.Gradient.brandBackdrop)
             }
+            .overlay {
+                RoundedRectangle(cornerRadius: DesignBook.Size.heroCardCornerRadius, style: .continuous)
+                    .strokeBorder(stampColor.opacity(stampOpacity), lineWidth: DesignBook.Size.strokeThick)
+            }
             .shadow(.lifted(teamTint))
     }
 
@@ -58,18 +59,60 @@ private extension WordCard {
             .minimumScaleFactor(0.4)
             .lineLimit(3)
             .padding(.horizontal, DesignBook.Spacing.lg)
-            .contentTransition(.opacity)
+    }
+
+    var stampColor: Color {
+        switch stamp {
+        case .guessed: DesignBook.Color.Status.success
+        case .skipped: DesignBook.Color.Status.warning
+        case nil: .clear
+        }
     }
 }
 
+// MARK: - Stamp
+/// "✓ Got It" or "↪ Skip", pressed onto a card at an angle as it leaves.
+private struct CardStamp: View {
+    let exit: CardExit
+
+    var body: some View {
+        Label(title, systemImage: symbol)
+            .font(DesignBook.Font.title3)
+            .foregroundStyle(color)
+            .padding(.horizontal, DesignBook.Spacing.md)
+            .padding(.vertical, DesignBook.Spacing.xs)
+            .overlay {
+                Capsule().strokeBorder(color, lineWidth: DesignBook.Size.strokeThick)
+            }
+            .rotationEffect(.degrees(exit == .guessed ? -12 : 12))
+            .accessibilityHidden(true)
+    }
+
+    private var title: String {
+        localized(exit == .guessed ? "game.gotIt" : "game.skip")
+    }
+
+    private var symbol: String {
+        exit == .guessed ? "checkmark" : "arrow.uturn.forward"
+    }
+
+    private var color: Color {
+        exit == .guessed ? DesignBook.Color.Status.success : DesignBook.Color.Status.warning
+    }
+}
+
+// MARK: - Card exit
+/// How a word card leaves the deck.
+enum CardExit: Equatable, Sendable {
+    case guessed
+    case skipped
+}
+
 #Preview {
-    WordCard(
-        word: "ცხენი",
-        teamTint: .blue,
-        onGuessed: {},
-        onSkip: {},
-        isSkipEnabled: true
-    )
+    VStack(spacing: DesignBook.Spacing.lg) {
+        WordCard(word: "ცხენი", teamTint: .blue)
+        WordCard(word: "lighthouse", teamTint: .orange, stamp: .guessed, stampOpacity: 1)
+    }
     .padding()
     .background(DesignBook.Color.Background.primary)
 }

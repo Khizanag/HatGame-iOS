@@ -40,6 +40,7 @@ struct WordSourceView: View {
     var body: some View {
         content
             .navigationTitle(localized("wordSource.navTitle"))
+            .setupStep(.words)
             .setDefaultStyle()
             .onAppear(perform: loadConfiguration)
             .haptic(.selection, trigger: sourcePicks)

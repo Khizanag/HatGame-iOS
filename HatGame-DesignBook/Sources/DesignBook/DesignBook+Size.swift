@@ -121,6 +121,22 @@ extension DesignBook {
         /// The shortest the word card gets on a short screen before the turn
         /// scrolls instead.
         public static let wordCardMinHeight: CGFloat = 160
+        /// How far a word card is dragged before letting go plays it.
+        public static let cardThrowDistance: CGFloat = 110
+        /// The degrees a dragged word card tilts per point it moves sideways.
+        public static let cardTiltPerPoint: CGFloat = 0.06
+        /// The ring around the get-ready countdown's number.
+        public static let countdownRing: CGFloat = 228
+
+        // MARK: - Podium
+        /// The winner's podium step; second and third stand lower.
+        public static let podiumFirst: CGFloat = 132
+        public static let podiumSecond: CGFloat = 96
+        public static let podiumThird: CGFloat = 68
+        /// A team's emblem standing on its podium step.
+        public static let podiumEmblem: CGFloat = 56
+        /// The height of a bar in the race standings.
+        public static let standingsBarHeight: CGFloat = 8
 
         // MARK: - App Icon Previews
         /// The current icon in its Settings row.

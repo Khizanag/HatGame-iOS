@@ -29,7 +29,8 @@ final class AppConfiguration {
     private static let allowDuplicateWordsKey = "HatGame.allowDuplicateWords"
     private static let defaultSkippingEnabledKey = "HatGame.defaultSkippingEnabled"
     private static let defaultSkipPenaltyKey = "HatGame.defaultSkipPenalty"
-    private static let isTimeUpSoundEnabledKey = "HatGame.isTimeUpSoundEnabled"
+    /// Named for the time-up chime, the first sound; it now silences them all.
+    private static let gameSoundsKey = "HatGame.isTimeUpSoundEnabled"
     private static let isHapticsEnabledKey = "HatGame.isHapticsEnabled"
     private static let languageKey = "HatGame.language"
 
@@ -90,10 +91,11 @@ final class AppConfiguration {
         }
     }
 
-    /// Whether to play a sound when a turn's timer runs out.
-    var isTimeUpSoundEnabled: Bool {
+    /// Whether the game plays its sounds: the countdown, words, the last
+    /// seconds, the end of a turn, a round, and the game.
+    var areGameSoundsEnabled: Bool {
         didSet {
-            userDefaults.set(isTimeUpSoundEnabled, forKey: Self.isTimeUpSoundEnabledKey)
+            userDefaults.set(areGameSoundsEnabled, forKey: Self.gameSoundsKey)
         }
     }
 
@@ -157,7 +159,7 @@ final class AppConfiguration {
         let storedPenalty = userDefaults.object(forKey: Self.defaultSkipPenaltyKey) as? Int
         defaultSkipPenalty = storedPenalty.flatMap { GameRules.skipPenaltyRange.contains($0) ? $0 : nil }
             ?? GameRules.defaultSkipPenalty
-        isTimeUpSoundEnabled = userDefaults.object(forKey: Self.isTimeUpSoundEnabledKey) as? Bool ?? true
+        areGameSoundsEnabled = userDefaults.object(forKey: Self.gameSoundsKey) as? Bool ?? true
         isHapticsEnabled = userDefaults.object(forKey: Self.isHapticsEnabledKey) as? Bool ?? true
 
         if let raw = userDefaults.string(forKey: Self.languageKey),

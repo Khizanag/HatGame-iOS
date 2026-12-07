@@ -42,6 +42,7 @@ struct WordGenerationView: View {
     var body: some View {
         content
             .navigationTitle(localized("wordGeneration.navTitle"))
+            .setupStep(.words)
             .inlineNavigationTitle()
             .setDefaultBackground()
             .navigationBarBackButtonHidden(phase == .generating)

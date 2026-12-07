@@ -54,6 +54,7 @@ struct RandomizationView: View {
             }
         }
         .navigationTitle(localized("randomization.title"))
+        .setupStep(.startingTeam)
         .setDefaultStyle()
         .navigationBarBackButtonHidden(isShuffling)
         .haptic(.selection, trigger: teamPicks)

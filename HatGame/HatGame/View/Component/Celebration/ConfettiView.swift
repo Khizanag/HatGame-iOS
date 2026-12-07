@@ -34,6 +34,15 @@ struct ConfettiView: View {
         self.retriggerId = retriggerId
     }
 
+    /// None in UI test runs with animations off, so snapshots hold still.
+    private var visiblePieceCount: Int {
+        #if DEBUG
+        UITestConfiguration.disablesAnimations ? 0 : pieceCount
+        #else
+        pieceCount
+        #endif
+    }
+
     static let defaultPalette: [Color] = [
         Color(red: 1.00, green: 0.78, blue: 0.27),
         Color(red: 1.00, green: 0.45, blue: 0.40),
@@ -45,7 +54,7 @@ struct ConfettiView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                ForEach(0..<pieceCount, id: \.self) { index in
+                ForEach(0..<visiblePieceCount, id: \.self) { index in
                     ConfettiPiece(
                         color: palette[index % palette.count],
                         size: geometry.size,

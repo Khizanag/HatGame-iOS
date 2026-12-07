@@ -28,6 +28,11 @@ struct CircularTimerView: View {
         remainingSeconds > 0 && remainingSeconds <= 5
     }
 
+    /// The last ten seconds turn the ring amber before the last five turn it red.
+    private var isRunningLow: Bool {
+        remainingSeconds > 5 && remainingSeconds <= 10
+    }
+
     /// The urgency pulse only runs while actively counting down — never while
     /// paused, and never under Reduce Motion.
     private var isPulsing: Bool {
@@ -37,6 +42,8 @@ struct CircularTimerView: View {
     private var displayColor: Color {
         if isUrgent {
             DesignBook.Color.Status.error
+        } else if isRunningLow, !isPaused {
+            DesignBook.Color.Status.warning
         } else if isPaused {
             DesignBook.Color.Text.tertiary
         } else {
@@ -46,7 +53,7 @@ struct CircularTimerView: View {
 
     /// The digits' color: the ring's color, made readable when it is the team tint.
     private var timeTextColor: Color {
-        isUrgent || isPaused ? displayColor : DesignBook.Color.teamText(for: tint)
+        isUrgent || isRunningLow || isPaused ? displayColor : DesignBook.Color.teamText(for: tint)
     }
 
     private var formattedTime: String {
@@ -97,6 +104,7 @@ private extension CircularTimerView {
             .rotationEffect(.degrees(-90))
             .animation(reduceMotion ? nil : DesignBook.Motion.countdownTick, value: progress)
             .shadow(.timerGlow(displayColor, isUrgent: isUrgent))
+            .animation(reduceMotion ? nil : DesignBook.Motion.standard, value: displayColor)
     }
 
     var timeLabel: some View {

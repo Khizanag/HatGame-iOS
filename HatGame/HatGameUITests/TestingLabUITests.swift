@@ -21,7 +21,7 @@ final class TestingLabUITests: XCTestCase {
         for _ in 0 ..< 6 where !quickGame.isHittable { app.swipeUp() }
         quickGame.tap()
 
-        XCTAssertTrue(app.buttons["nextTeam.play"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["roundIntro.start"].waitForExistence(timeout: 10))
     }
 
     @MainActor
@@ -40,13 +40,12 @@ final class TestingLabUITests: XCTestCase {
     func testANoteGoesWhereItsChangeIs() throws {
         let app = launch(["-openTestingLab", "YES"])
         XCTAssertTrue(app.staticTexts["In This Build"].waitForExistence(timeout: 10))
-        // Newer notes sit above it, and the list builds rows as they scroll in.
-        let note = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'History of every game'")).firstMatch
-        for _ in 0 ..< 6 where !(note.exists && note.isHittable) { app.swipeUp() }
+        let note = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Every round opens on its intro'")).firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: 5))
         note.tap()
 
-        // The note opens History, adding the sample games when it is empty.
-        XCTAssertTrue(app.buttons["history.clear"].waitForExistence(timeout: 10))
+        // The note opens a quick game, on its first round's intro.
+        XCTAssertTrue(app.buttons["roundIntro.start"].waitForExistence(timeout: 10))
     }
 }
 

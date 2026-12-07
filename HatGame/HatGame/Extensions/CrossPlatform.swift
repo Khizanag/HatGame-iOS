@@ -47,6 +47,20 @@ extension View {
     }
 }
 
+// MARK: - Navigation subtitle
+extension View {
+    /// A line under the navigation title on iOS and macOS. A no-op on
+    /// visionOS, whose window bar has no subtitle.
+    @ViewBuilder
+    func crossPlatformNavigationSubtitle(_ subtitle: String) -> some View {
+        #if os(visionOS)
+        self
+        #else
+        navigationSubtitle(subtitle)
+        #endif
+    }
+}
+
 // MARK: - List edit mode
 extension View {
     /// Drives SwiftUI's list edit mode from a Bool on iOS and visionOS (for

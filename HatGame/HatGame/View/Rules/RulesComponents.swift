@@ -10,11 +10,15 @@ import SwiftUI
 /// in it, and what it allows and forbids.
 struct RoundRuleCard: View {
     let round: RulesContent.Round
+    /// Off where the screen already titles the round, as its intro does.
+    var showsHeader = true
 
     var body: some View {
         GameCard {
             VStack(alignment: .leading, spacing: DesignBook.Spacing.md) {
-                header
+                if showsHeader {
+                    header
+                }
                 example
                 VStack(alignment: .leading, spacing: DesignBook.Spacing.sm) {
                     RuleMark(isAllowed: true, text: round.allowed)

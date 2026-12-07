@@ -61,6 +61,7 @@ struct WordInputView: View {
     var body: some View {
         content
             .navigationTitle(localized("wordInput.title"))
+            .setupStep(.words)
             .setDefaultStyle()
             .onAppear(perform: restorePosition)
             // Back keeps what this player typed; coming back resumes here.

@@ -59,6 +59,29 @@ extension GameRecord {
     }
 }
 
+// MARK: - Result
+extension GameRecord {
+    /// The winner's name, or every name sharing a tie: "Alpha and Beta".
+    func leadersTitle(locale: Locale) -> String {
+        let leaders = winners
+        guard !isTie, let first = leaders.first else {
+            return leaders.map(\.name).formatted(.list(type: .and).locale(locale))
+        }
+        return first.name
+    }
+
+    /// "24 points · won by 5", or the shared total of a tie.
+    var resultSummary: String {
+        let top = ranking.first?.total ?? 0
+        let points = localized("recap.points \(top)")
+        guard let margin = winningMargin else { return points }
+        let lead = outcome == .finished
+            ? localized("recap.margin.won \(margin)")
+            : localized("recap.margin.ahead \(margin)")
+        return "\(points) · \(lead)"
+    }
+}
+
 // MARK: - Dates and times
 extension GameRecord {
     func dateText(locale: Locale) -> String {

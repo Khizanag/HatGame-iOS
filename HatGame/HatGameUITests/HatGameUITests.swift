@@ -42,6 +42,7 @@ final class HatGameUITests: XCTestCase {
             "-uiTestScreen", "game", "-uiTestResetState", "-uiTestDisableAnimations", "-uiTestHistory", "empty",
         ]
         app.launch()
+        startRound(in: app)
         tapWhenEnabled(app.buttons["nextTeam.play"])
         let gotIt = app.buttons["game.gotIt"]
         XCTAssertTrue(gotIt.waitForExistence(timeout: 5))
@@ -98,6 +99,7 @@ final class HatGameUITests: XCTestCase {
     @MainActor
     func testEmptyingTheHatAdvancesToRoundTwo() throws {
         let app = launchIntoTestGame()
+        startRound(in: app)
         let roundTitle = app.staticTexts["nextTeam.roundTitle"]
         XCTAssertTrue(roundTitle.waitForExistence(timeout: 10))
         let roundOneTitle = roundTitle.label
@@ -111,9 +113,25 @@ final class HatGameUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["turnResults.title"].waitForExistence(timeout: 5))
         app.buttons["turnResults.continue"].tap()
 
+        // Round two opens on its intro before the next turn.
+        startRound(in: app)
         XCTAssertTrue(roundTitle.waitForExistence(timeout: 5))
         XCTAssertNotEqual(roundTitle.label, roundOneTitle)
         XCTAssertTrue(roundTitle.label.contains("2"), "Expected round two, got \(roundTitle.label)")
+    }
+
+    @MainActor
+    func testTheFinalResultsRevealTheWinnerOnAPodium() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestScreen", "results", "-uiTestResetState"]
+        app.launch()
+
+        XCTAssertTrue(app.descendants(matching: .any)["results.podium"].waitForExistence(timeout: 10))
+        let playAgain = app.buttons["results.playAgain"]
+        XCTAssertTrue(playAgain.waitForExistence(timeout: 5))
+        // The actions arm only once the winner is revealed.
+        tapWhenEnabled(playAgain)
+        XCTAssertTrue(app.buttons["randomization.randomize"].waitForExistence(timeout: 10), "Play Again didn't rematch")
     }
 
     @MainActor
@@ -171,13 +189,19 @@ final class HatGameUITests: XCTestCase {
         )
 
         app.buttons["randomization.start"].tap()
-        XCTAssertTrue(app.buttons["nextTeam.play"].waitForExistence(timeout: 10), "the game didn't start")
+        XCTAssertTrue(app.buttons["roundIntro.start"].waitForExistence(timeout: 10), "the game didn't start")
+        startRound(in: app)
+
+        // With animations on, the countdown runs before the turn's clock.
+        tapWhenEnabled(app.buttons["nextTeam.play"])
+        XCTAssertTrue(app.descendants(matching: .any)["countdown"].waitForExistence(timeout: 5), "no countdown")
+        XCTAssertTrue(app.buttons["game.gotIt"].waitForExistence(timeout: 8), "the turn didn't start")
     }
 
     @MainActor
     func testSwipeBackIsDisabledInsideTheGameLoop() throws {
         let app = launchIntoTestGame()
-        let play = app.buttons["nextTeam.play"]
+        let play = app.buttons["roundIntro.start"]
         XCTAssertTrue(play.waitForExistence(timeout: 10))
 
         let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
@@ -191,6 +215,7 @@ final class HatGameUITests: XCTestCase {
     @MainActor
     func testKilledGameIsOfferedForResumeAndComesBackPaused() throws {
         let app = launchIntoTestGame()
+        startRound(in: app)
         tapWhenEnabled(app.buttons["nextTeam.play"])
         let gotIt = app.buttons["game.gotIt"]
         XCTAssertTrue(gotIt.waitForExistence(timeout: 5))
@@ -231,7 +256,7 @@ final class HatGameUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.tap()
 
-        XCTAssertTrue(app.buttons["nextTeam.play"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["roundIntro.start"].waitForNonExistence(timeout: 5))
         app.terminate()
 
         let relaunched = XCUIApplication()
@@ -265,6 +290,12 @@ private extension HatGameUITests {
         app.launchArguments = ["-uiTestScreen", "game", "-uiTestResetState", "-uiTestDisableAnimations"]
         app.launch()
         return app
+    }
+
+    /// Reads past a round's intro, which opens every round before its first turn.
+    @MainActor
+    func startRound(in app: XCUIApplication) {
+        tapWhenEnabled(app.buttons["roundIntro.start"])
     }
 
     /// Waits for `button` to exist and become enabled, then taps it. Next

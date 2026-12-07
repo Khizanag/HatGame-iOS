@@ -44,6 +44,7 @@ After all three rounds, the highest total score wins.
 
 - Three play modes (pass-and-play, online, nearby).
 - Configurable per game: words per player, round duration, number of teams, players per team, skipping on/off, manual vs automatic words.
+- A game that feels like one: each round opens on its intro, every turn starts on a 3-2-1-Go countdown, words are dealt as cards you fling away, the score pops as you go, and the game ends on a podium with a winner reveal.
 - Real-time scoring and round-by-round standings.
 - History of every game played on the device, with a recap of each: the scoreboard by round, the best explainer and best turn, and every turn's words.
 - Pause and resume during a turn.
@@ -51,7 +52,7 @@ After all three rounds, the highest total score wins.
 - Light / Dark / System appearance.
 - Localized in English and Georgian, switchable in-app.
 - Left- and right-handed layouts.
-- Time-up sound, allow-duplicate-words, and a built-in feedback form.
+- Game sounds (countdown, each word, the last seconds, time's up, the win), allow-duplicate-words, and a built-in feedback form.
 
 ## Technical overview
 

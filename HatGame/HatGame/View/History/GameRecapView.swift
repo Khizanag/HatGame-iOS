@@ -125,14 +125,7 @@ private extension GameRecapView {
 
     func highlightsSection(_ record: GameRecord) -> some View {
         section(localized("recap.highlights")) {
-            StatTileGrid(items: highlights(for: record)) { highlight in
-                StatTile(
-                    value: highlight.value,
-                    caption: highlight.caption,
-                    detail: highlight.detail,
-                    accent: highlight.accent
-                )
-            }
+            GameHighlights(record: record)
         }
     }
 
@@ -193,47 +186,6 @@ private extension GameRecapView {
 
 // MARK: - Content
 private extension GameRecapView {
-    struct Highlight: Identifiable {
-        let id: String
-        let value: String
-        let caption: String
-        var detail: String?
-        var accent: Color?
-    }
-
-    func highlights(for record: GameRecord) -> [Highlight] {
-        var items: [Highlight] = []
-        if let best = record.bestExplainer {
-            let team = record.team(withId: best.teamId)
-            let words = localized("recap.words.count \(best.words)")
-            items.append(Highlight(
-                id: "explainer",
-                value: best.name,
-                caption: localized("recap.bestExplainer"),
-                detail: [words, team?.name].compactMap { $0 }.joined(separator: " · "),
-                accent: team?.color.color
-            ))
-        }
-        if let turn = record.bestTurn {
-            let team = record.team(withId: turn.teamId)
-            let who = [turn.explainer, team?.name].compactMap { $0 }.joined(separator: " · ")
-            items.append(Highlight(
-                id: "turn",
-                value: localized("recap.words.count \(turn.words.count)"),
-                caption: localized("recap.bestTurn"),
-                detail: localized("recap.bestTurn.detail \(who) \(turn.round)"),
-                accent: team?.color.color
-            ))
-        }
-        items.append(Highlight(id: "words", value: "\(record.wordsGuessed)", caption: localized("recap.wordsGuessed")))
-        items.append(
-            record.settings.isSkippingEnabled
-                ? Highlight(id: "skips", value: "\(record.skips)", caption: localized("recap.skips"))
-                : Highlight(id: "turns", value: "\(record.turns.count)", caption: localized("recap.turnsPlayed"))
-        )
-        return items
-    }
-
     func isExpanded(_ round: Int) -> Binding<Bool> {
         Binding(
             get: { expandedRounds.contains(round) },

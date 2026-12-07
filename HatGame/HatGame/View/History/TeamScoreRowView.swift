@@ -45,14 +45,6 @@ struct TeamScoreRowView: View {
     }
 }
 
-// MARK: - Initializers
-extension TeamScoreRowView {
-    /// Convenience for the local game, which has a `Team` with a `Color`.
-    init(team: Team, rank: Int, score: Int, isWinner: Bool) {
-        self.init(name: team.name, color: team.color, rank: rank, score: score, isWinner: isWinner)
-    }
-}
-
 // MARK: - Components
 private extension TeamScoreRowView {
     var rankBadge: some View {
@@ -121,8 +113,8 @@ private extension TeamScoreRowView {
 // MARK: - Preview
 #Preview {
     VStack(spacing: DesignBook.Spacing.md) {
-        TeamScoreRowView(team: Team(name: "Team 1", color: .blue), rank: 1, score: 25, isWinner: true)
-        TeamScoreRowView(team: Team(name: "Team 2", color: .red), rank: 2, score: 20, isWinner: false)
+        TeamScoreRowView(name: "Team 1", color: .blue, rank: 1, score: 25, isWinner: true)
+        TeamScoreRowView(name: "Team 2", color: .red, rank: 2, score: 20, isWinner: false)
         TeamScoreRowView(name: "Team 3", color: .green, rank: 3, score: 15, isWinner: false)
     }
     .padding()

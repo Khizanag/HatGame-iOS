@@ -36,6 +36,9 @@ extension DesignBook {
         public static let heroScore = scaled(64, relativeTo: .largeTitle, weight: .bold)
         /// 38 pt bold with monospaced digits — the turn countdown.
         public static let timer = scaled(38, relativeTo: .largeTitle, weight: .bold).monospacedDigit()
+        /// 168 pt heavy — the get-ready countdown. A fixed size: the number is
+        /// decorative (the screen says what it means in words that scale).
+        public static let countdown = SwiftUI.Font.system(size: 168, weight: .heavy, design: .rounded).monospacedDigit()
         /// 44 pt bold monospaced — a room code shown for others to type.
         public static let roomCode = scaled(44, relativeTo: .largeTitle, weight: .bold, design: .monospaced)
 

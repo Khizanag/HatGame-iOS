@@ -84,6 +84,10 @@ enum UITestConfiguration {
             navigator.present(.uiTestFillHat)
         case "randomization":
             navigator.present(.uiTestRandomization)
+        case "turnResults":
+            navigator.present(.uiTestTurnResults)
+        case "results":
+            navigator.present(.uiTestResults)
         default:
             break
         }
@@ -147,6 +151,56 @@ extension Page {
     static var uiTestFillHat: Page<GameFlowView> {
         Page<GameFlowView>(id: "uiTestFillHat") {
             GameFlowView(launch: .uiTestFillHat)
+        }
+    }
+
+    static var uiTestTurnResults: Page<GameFlowView> {
+        Page<GameFlowView>(id: "uiTestTurnResults") {
+            GameFlowView(launch: .uiTestTurnResults)
+        }
+    }
+
+    static var uiTestResults: Page<GameFlowView> {
+        Page<GameFlowView>(id: "uiTestResults") {
+            GameFlowView(launch: .uiTestResults)
+        }
+    }
+}
+
+// MARK: - UI test randomness
+/// A fixed-seed generator, so a played test game draws its words in the same
+/// order on every run and its snapshots compare.
+struct UITestGenerator: RandomNumberGenerator {
+    private var state: UInt64 = 0x9E37_79B9_7F4A_7C15
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var value = state
+        value = (value ^ (value >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        value = (value ^ (value >> 27)) &* 0x94D0_49BB_1331_11EB
+        return value ^ (value >> 31)
+    }
+}
+
+// MARK: - UI test play
+extension GameEngine {
+    /// Plays one turn that guesses every word it draws, leaving the game on
+    /// that turn's results.
+    func playUITestTurn() {
+        beginTurn()
+        for _ in state.words where phase == .playing {
+            guess()
+        }
+    }
+
+    /// Plays every turn, each guessing every word, until the game is over.
+    func playUITestGame() {
+        for _ in 0..<(GameRound.allCases.count * 4) where phase != .finished {
+            if phase == .turnResults {
+                continueAfterTurn()
+            } else {
+                playUITestTurn()
+            }
         }
     }
 }

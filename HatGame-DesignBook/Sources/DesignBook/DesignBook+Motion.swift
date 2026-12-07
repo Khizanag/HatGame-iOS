@@ -89,6 +89,40 @@ extension DesignBook {
         /// How long a "Copied" confirmation stays before reverting.
         public static let confirmationHold: Duration = .seconds(2)
 
+        // MARK: - The game loop
+        /// One beat of the get-ready countdown: 3, 2, 1, then Go.
+        public static let countdownBeat: Duration = .milliseconds(800)
+        /// The countdown's ring emptying over one beat.
+        public static let countdownSweep = SwiftUI.Animation.linear(duration: 0.8)
+        /// How long Go holds before the turn's clock starts.
+        public static let countdownGoHold: Duration = .milliseconds(450)
+        /// A countdown number landing.
+        public static let countdownPop = SwiftUI.Animation.spring(response: 0.34, dampingFraction: 0.58)
+        /// A played word card flying off the deck.
+        public static let cardFling = SwiftUI.Animation.easeIn(duration: 0.32)
+        /// How long a flung card stays drawn before it is dropped.
+        public static let cardFlingHold: Duration = .milliseconds(360)
+        /// The next word card rising out of the hat.
+        public static let cardRise = SwiftUI.Animation.spring(response: 0.42, dampingFraction: 0.74)
+        /// A dragged card settling back when it wasn't thrown far enough.
+        public static let cardSettle = SwiftUI.Animation.spring(response: 0.3, dampingFraction: 0.66)
+        /// A "+1" floating off the turn's score.
+        public static let scorePop = SwiftUI.Animation.easeOut(duration: 0.7)
+        /// How long a score pop stays drawn before it is dropped.
+        public static let scorePopHold: Duration = .milliseconds(720)
+        /// Between two guessed words popping into a turn's results.
+        public static let wordStagger: Duration = .milliseconds(70)
+        /// A bar of the standings growing to its share.
+        public static let standingsGrow = SwiftUI.Animation.spring(response: 0.7, dampingFraction: 0.82)
+        /// The suspense before the winner is revealed.
+        public static let winnerSuspense: Duration = .milliseconds(1100)
+        /// A podium step rising.
+        public static let podiumRise = SwiftUI.Animation.spring(response: 0.62, dampingFraction: 0.7)
+        /// Between two podium steps rising, lowest first.
+        public static let podiumStagger: Duration = .milliseconds(220)
+        /// A round's glyph swinging on its intro, then resting.
+        public static let introSwing = SwiftUI.Animation.spring(response: 0.5, dampingFraction: 0.45)
+
         /// Returns the given animation, or `nil` when Reduce Motion is enabled.
         public static func respectingReducedMotion(
             _ animation: SwiftUI.Animation,

@@ -77,25 +77,14 @@ private extension GameRecapHeader {
     }
 
     var title: String {
-        let leaders = record.winners
-        guard !record.isTie, let first = leaders.first else {
-            return leaders.map(\.name).formatted(.list(type: .and).locale(locale))
-        }
-        return first.name
+        record.leadersTitle(locale: locale)
     }
 
     var titleColor: Color {
         record.isTie ? DesignBook.Color.Text.primary : DesignBook.Color.teamText(for: record.resultColor)
     }
 
-    /// "24 points · won by 5", or the shared total of a tie.
     var summary: String {
-        let top = record.ranking.first?.total ?? 0
-        let points = localized("recap.points \(top)")
-        guard let margin = record.winningMargin else { return points }
-        let lead = record.outcome == .finished
-            ? localized("recap.margin.won \(margin)")
-            : localized("recap.margin.ahead \(margin)")
-        return "\(points) · \(lead)"
+        record.resultSummary
     }
 }

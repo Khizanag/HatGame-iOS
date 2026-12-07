@@ -25,4 +25,10 @@ extension OnlineGameRound {
         case .third, .unsupported: localized("round.third.description")
         }
     }
+
+    /// The same round in the single-device model, for the shared round
+    /// components; a round this build cannot read is the last round.
+    var gameRound: GameRound {
+        GameRound(rawValue: rawValue) ?? .third
+    }
 }

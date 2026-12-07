@@ -22,6 +22,10 @@ struct GameFlowView: View {
         case uiTestFillHat
         /// The UI test teams and words, choosing who starts.
         case uiTestRandomization
+        /// The UI test game after its first turn emptied the hat.
+        case uiTestTurnResults
+        /// The UI test game played to its end.
+        case uiTestResults
         #endif
     }
 
@@ -61,6 +65,9 @@ struct GameFlowView: View {
         case .uiTestRandomization:
             manager = GameManager(configuration: .uiTestGame)
             navigator.navigationPath = [Page<RandomizationView>.randomization.eraseToAnyPage()]
+        case .uiTestTurnResults, .uiTestResults:
+            manager = GameManager(configuration: .uiTestGame, generator: UITestGenerator())
+            navigator.navigationPath = [Page<GameLoopView>.gameLoop.eraseToAnyPage()]
         #endif
         }
         _gameManager = State(initialValue: manager)
@@ -111,8 +118,19 @@ private extension GameFlowView {
     /// than once, and starting a game saves it.
     func startUITestGameIfNeeded() async {
         #if DEBUG
-        guard case .uiTestGame = launch, gameManager.engine.phase == .setup else { return }
-        gameManager.startGame(startingTeamIndex: 0)
+        guard gameManager.engine.phase == .setup else { return }
+        switch launch {
+        case .uiTestGame:
+            gameManager.startGame(startingTeamIndex: 0)
+        case .uiTestTurnResults:
+            gameManager.startGame(startingTeamIndex: 0)
+            gameManager.engine.playUITestTurn()
+        case .uiTestResults:
+            gameManager.startGame(startingTeamIndex: 0)
+            gameManager.engine.playUITestGame()
+        default:
+            break
+        }
         #endif
     }
 }

@@ -95,11 +95,11 @@ private extension DefaultsSettingsView {
             SettingsToggleRow(
                 icon: "speaker.wave.2.fill",
                 tint: DesignBook.Color.Tile.green,
-                title: localized("settings.timeUpSound.title"),
+                title: localized("settings.gameSounds.title"),
                 isOn: soundBinding
             )
         } footer: {
-            Text(localized("settings.timeUpSound.description"))
+            Text(localized("settings.gameSounds.description"))
         }
     }
 
@@ -157,8 +157,8 @@ private extension DefaultsSettingsView {
 
     var soundBinding: Binding<Bool> {
         Binding(
-            get: { appConfiguration.isTimeUpSoundEnabled },
-            set: { appConfiguration.isTimeUpSoundEnabled = $0 }
+            get: { appConfiguration.areGameSoundsEnabled },
+            set: { appConfiguration.areGameSoundsEnabled = $0 }
         )
     }
 

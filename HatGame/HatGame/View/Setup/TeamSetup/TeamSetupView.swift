@@ -35,6 +35,7 @@ struct TeamSetupView: View {
         content
             .editModeEnvironment(isEditing: $isEditing)
             .navigationTitle(localized("teamSetup.title"))
+            .setupStep(.teams)
             .inlineNavigationTitle()
             .setDefaultBackground()
             .toolbar { toolbarContent }
